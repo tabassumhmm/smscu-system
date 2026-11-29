@@ -8,16 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('payments', function (Blueprint $table) {
+        Schema::create('student_fees', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('student_fee_id')->constrained('student_fees')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
+            $table->foreignId('academic_session_id')->constrained('academic_sessions')->cascadeOnDelete();
 
-            $table->decimal('amount', 10, 2);
-            $table->date('paid_on');
-            $table->string('method')->nullable();        // cash / bank / bKash ...
-            $table->string('reference_no')->nullable(); // receipt or transaction number
+            $table->string('fee_category');              // e.g. "Tuition Fee - January"
+            $table->decimal('total_amount', 10, 2);      // in BDT
+            $table->date('due_date')->nullable();
 
-            $table->foreignId('received_by')->nullable()->constrained('users')->nullOnDelete();
             $table->boolean('is_sample')->default(false);
             $table->timestamps();
         });
@@ -25,6 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('payments');
+        Schema::dropIfExists('student_fees');
     }
 };
