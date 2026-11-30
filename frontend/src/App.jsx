@@ -1,45 +1,34 @@
-import { useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext'
+import ProtectedRoute from './auth/ProtectedRoute'
+import StudentLayout from './layouts/StudentLayout'
+import LoginPage from './pages/LoginPage'
+import DashboardPage from './pages/DashboardPage'
+import PlaceholderPage from './pages/PlaceholderPage'
 
 export default function App() {
-  const [message, setMessage] = useState('')
-
-  async function testConnection() {
-    setMessage('Testing...')
-    try {
-      // No token is sent, so a working Laravel answers "401 Unauthenticated"
-      const response = await fetch('/api/auth/me', {
-        headers: { Accept: 'application/json' },
-      })
-
-      if (response.status === 401) {
-        setMessage('Connected to Laravel. It answered 401 (not logged in), which is correct.')
-      } else if (response.status >= 500) {
-        setMessage('Laravel is not responding. Is "php artisan serve" running?')
-      } else {
-        setMessage('Laravel answered with status ' + response.status)
-      }
-    } catch (error) {
-      setMessage('Could not reach the server.')
-    }
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="bg-white rounded-lg shadow p-8 max-w-md w-full text-center">
-        <h1 className="text-2xl font-semibold text-forest-700">
-          Shahid Model School &amp; College
-        </h1>
-        <p className="mt-1 text-gray-600">শহীদ মডেল স্কুল এন্ড কলেজ</p>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
 
-        <button
-          onClick={testConnection}
-          className="mt-6 px-5 py-2 rounded bg-forest-700 text-white font-medium hover:bg-forest-800"
-        >
-          Test connection to Laravel
-        </button>
+          {/* Everything inside here needs a logged-in STUDENT, and shows inside the layout */}
+          <Route element={<ProtectedRoute role="student" />}>
+            <Route element={<StudentLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/profile" element={<PlaceholderPage title="My Profile" step="Step 15" />} />
+              <Route path="/attendance" element={<PlaceholderPage title="Attendance" step="Step 16" />} />
+              <Route path="/results" element={<PlaceholderPage title="Results" step="Step 17" />} />
+              <Route path="/routine" element={<PlaceholderPage title="Class Routine" step="Step 18" />} />
+              <Route path="/notices" element={<PlaceholderPage title="Notices" step="Step 19" />} />
+              <Route path="/fees" element={<PlaceholderPage title="Fee Status" step="Step 20" />} />
+            </Route>
+          </Route>
 
-        {message && <p className="mt-4 text-sm text-gray-700">{message}</p>}
-      </div>
-    </div>
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
