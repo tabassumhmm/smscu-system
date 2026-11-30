@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* School identity: dark forest green, white and light gray */
+@theme {
+  --font-sans: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+
+  --color-forest-50: #f1f7f3;
+  --color-forest-100: #dcebe1;
+  --color-forest-200: #b9d6c3;
+  --color-forest-500: #40916c;
+  --color-forest-600: #2d6a4f;
+  --color-forest-700: #1b4332;
+  --color-forest-800: #143325;
+  --color-forest-900: #0d2218;
+}
+
+body {
+  background-color: #f3f4f6;
+  color: #1f2937;
+}
