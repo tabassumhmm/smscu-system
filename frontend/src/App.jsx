@@ -4,9 +4,11 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import StudentLayout from './layouts/StudentLayout'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
-import PlaceholderPage from './pages/PlaceholderPage'
+import ProfilePage from './pages/ProfilePage'
 import AttendancePage from './pages/AttendancePage'
 import ResultsPage from './pages/ResultsPage'
+import RoutinePage from './pages/RoutinePage'
+import PlaceholderPage from './pages/PlaceholderPage'
 
 export default function App() {
   return (
@@ -19,10 +21,10 @@ export default function App() {
           <Route element={<ProtectedRoute role="student" />}>
             <Route element={<StudentLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/profile" element={<PlaceholderPage title="My Profile" step="Step 15" />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/attendance" element={<AttendancePage />} />
-              <Route path="/results" element={<PlaceholderPage title="Results" step="Step 17" />} />
-              <Route path="/routine" element={<PlaceholderPage title="Class Routine" step="Step 18" />} />
+              <Route path="/results" element={<ResultsPage />} />
+              <Route path="/routine" element={<RoutinePage />} />
               <Route path="/notices" element={<PlaceholderPage title="Notices" step="Step 19" />} />
               <Route path="/fees" element={<PlaceholderPage title="Fee Status" step="Step 20" />} />
             </Route>

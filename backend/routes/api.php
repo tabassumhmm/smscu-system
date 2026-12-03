@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
+use App\Http\Controllers\Api\Student\RoutineController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -23,4 +24,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
 
     Route::get('attendance', [AttendanceController::class, 'index']);
     Route::get('results', [ResultController::class, 'index']);
+
+    Route::get('routine/class', [RoutineController::class, 'classRoutine']);
+    Route::get('routine/exam', [RoutineController::class, 'examRoutine']);
 });
