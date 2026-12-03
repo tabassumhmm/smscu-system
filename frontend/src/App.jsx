@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import AttendancePage from './pages/AttendancePage'
+import ResultsPage from './pages/ResultsPage'
 
 export default function App() {
   return (
