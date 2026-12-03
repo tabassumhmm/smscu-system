@@ -8,6 +8,7 @@ import ProfilePage from './pages/ProfilePage'
 import AttendancePage from './pages/AttendancePage'
 import ResultsPage from './pages/ResultsPage'
 import RoutinePage from './pages/RoutinePage'
+import NoticesPage from './pages/NoticesPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 
 export default function App() {
@@ -25,7 +26,7 @@ export default function App() {
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/routine" element={<RoutinePage />} />
-              <Route path="/notices" element={<PlaceholderPage title="Notices" step="Step 19" />} />
+              <Route path="/notices" element={<NoticesPage />} />
               <Route path="/fees" element={<PlaceholderPage title="Fee Status" step="Step 20" />} />
             </Route>
           </Route>

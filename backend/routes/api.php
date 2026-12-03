@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
+use App\Http\Controllers\Api\Student\NoticeController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
 use App\Http\Controllers\Api\Student\RoutineController;
@@ -27,4 +28,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
 
     Route::get('routine/class', [RoutineController::class, 'classRoutine']);
     Route::get('routine/exam', [RoutineController::class, 'examRoutine']);
+
+    Route::get('notices', [NoticeController::class, 'index']);
+    Route::get('notices/{id}/attachment', [NoticeController::class, 'attachment'])->whereNumber('id');
 });
