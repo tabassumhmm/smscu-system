@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ClassRoutine extends Model
 {
     protected $fillable = [
-        'academic_session_id', 'school_class_id', 'section_id', 'subject_id',
+        'academic_session_id', 'school_class_id', 'section_id', 'subject_id', 'teacher_id',
         'day_of_week', 'start_time', 'end_time', 'teacher_name',
         'room_number', 'is_sample',
     ];
@@ -30,5 +30,10 @@ class ClassRoutine extends Model
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class);
+    }
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class);
     }
 }

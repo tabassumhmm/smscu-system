@@ -9,7 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-   use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'role_id', 'name', 'login_id', 'email', 'password', 'is_active',
@@ -38,7 +38,12 @@ class User extends Authenticatable
         return $this->hasOne(Student::class);
     }
 
-    // Used later to check what kind of account this is
+    public function teacher()
+    {
+        return $this->hasOne(Teacher::class);
+    }
+
+    // Used to check what kind of account this is
     public function hasRole(string $roleName): bool
     {
         return $this->role?->name === $roleName;

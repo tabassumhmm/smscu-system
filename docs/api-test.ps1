@@ -18,7 +18,7 @@ function Call-Api($Method, $Path, $Body = $null, $Token = $null) {
   }
 }
 
-function Get-Token($LoginId) {
-  $body = @{ login_id = $LoginId; password = "Student@2026" } | ConvertTo-Json
+function Get-Token($LoginId, $Password = "Student@2026") {
+  $body = @{ login_id = $LoginId; password = $Password } | ConvertTo-Json
   (Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/auth/login -ContentType "application/json" -Headers @{Accept="application/json"} -Body $body).token
 }

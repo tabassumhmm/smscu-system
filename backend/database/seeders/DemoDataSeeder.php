@@ -41,7 +41,11 @@ class DemoDataSeeder extends Seeder
         // [absent every N school days, late every M school days]
         $patterns = [
             'SMS-2026-0701' => [13, 9],
+            'SMS-2026-0702' => [11, 7],
+            'SMS-2026-0703' => [15, 8],
             'SMS-2026-0905' => [8, 6],
+            'SMS-2026-0906' => [9, 5],
+            'SMS-2026-0907' => [12, 10],
         ];
 
         foreach ($patterns as $code => [$absentEvery, $lateEvery]) {
