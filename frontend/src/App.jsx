@@ -8,6 +8,7 @@ import ProfilePage from './pages/ProfilePage'
 import PrintProfilePage from './pages/PrintProfilePage'
 import AttendancePage from './pages/AttendancePage'
 import ResultsPage from './pages/ResultsPage'
+import PrintResultPage from './pages/PrintResultPage'
 import RoutinePage from './pages/RoutinePage'
 import NoticesPage from './pages/NoticesPage'
 import FeesPage from './pages/FeesPage'
@@ -22,8 +23,9 @@ export default function App() {
 
           {/* Everything inside here needs a logged-in STUDENT */}
           <Route element={<ProtectedRoute role="student" />}>
-            {/* The print sheet has no sidebar, so it sits outside the layout */}
+            {/* Print sheets have no sidebar, so they sit outside the layout */}
             <Route path="/profile/print" element={<PrintProfilePage />} />
+            <Route path="/results/print/:examId" element={<PrintResultPage />} />
 
             <Route element={<StudentLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />

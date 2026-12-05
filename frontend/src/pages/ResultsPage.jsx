@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../api/client'
 
 const capitalize = (value) =>
@@ -86,12 +87,20 @@ export default function ResultsPage() {
         </div>
       )}
 
-      <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">{exam.exam_name}</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Academic session: {exam.session}
-          {exam.published_on && <> &middot; Published on {formatDate(exam.published_on)}</>}
-        </p>
+      <section className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">{exam.exam_name}</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Academic session: {exam.session}
+            {exam.published_on && <> &middot; Published on {formatDate(exam.published_on)}</>}
+          </p>
+        </div>
+        <Link
+          to={'/results/print/' + exam.exam_id}
+          className="rounded border border-forest-700 px-3 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50"
+        >
+          Print result sheet
+        </Link>
       </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
