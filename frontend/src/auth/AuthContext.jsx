@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import api, { tokenStore } from '../api/client'
+import { PORTAL_ROLES } from './roles'
 
 const AuthContext = createContext(null)
 
@@ -15,11 +16,18 @@ export function AuthProvider({ children }) {
     }
     api
       .get('/auth/me')
-      .then((response) => setUser(response.data.user))
+      .then((response) => {
+        if (PORTAL_ROLES.includes(response.data.user.role)) {
+          setUser(response.data.user)
+        } else {
+          tokenStore.clear()
+        }
+      })
       .catch(() => tokenStore.clear())
       .finally(() => setLoading(false))
   }, [])
 
+  // One login for every role. The role decides which portal opens.
   async function login(loginId, password, remember) {
     const response = await api.post('/auth/login', {
       login_id: loginId,
@@ -29,13 +37,14 @@ export function AuthProvider({ children }) {
 
     tokenStore.set(response.data.token, remember)
 
-    // This portal is for students only. Other roles get their own portals later.
-    if (response.data.user.role !== 'student') {
+    // Roles without a portal yet (admin, principal...) cannot use this application
+    if (!PORTAL_ROLES.includes(response.data.user.role)) {
       await logout()
-      throw new Error('STUDENT_ONLY')
+      throw new Error('NO_PORTAL')
     }
 
     setUser(response.data.user)
+    return response.data.user
   }
 
   async function logout() {

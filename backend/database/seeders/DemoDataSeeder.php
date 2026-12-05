@@ -210,11 +210,13 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function seedClassRoutines(): void
+        private function seedClassRoutines(): void
     {
+        // 'offset' shifts the subject rotation, so a teacher who teaches in two
+        // sections (Mr. Imran Hossain) is never in two classrooms at the same time.
         $setups = [
             [
-                'class' => 'Class Seven', 'section' => 'A', 'room' => 'Room 12',
+                'class' => 'Class Seven', 'section' => 'A', 'room' => 'Room 12', 'offset' => 0,
                 'teachers' => [
                     'BAN' => 'Mrs. Farzana Akter', 'ENG' => 'Mr. Imran Hossain',
                     'MATH' => 'Mr. Shafiqul Islam', 'SCI' => 'Mrs. Rokeya Sultana',
@@ -222,7 +224,7 @@ class DemoDataSeeder extends Seeder
                 ],
             ],
             [
-                'class' => 'Class Nine', 'section' => 'B', 'room' => 'Room 21',
+                'class' => 'Class Nine', 'section' => 'B', 'room' => 'Room 21', 'offset' => 2,
                 'teachers' => [
                     'BAN' => 'Mrs. Nasrin Parvin', 'ENG' => 'Mr. Imran Hossain',
                     'MATH' => 'Mr. Sohel Rana', 'PHY' => 'Mr. Anwar Hossain',
@@ -243,7 +245,7 @@ class DemoDataSeeder extends Seeder
             foreach ($days as $d => $day) {
                 foreach ($periods as $p => [$start, $end]) {
                     // Rotate through the subjects so each day looks different
-                    $subject = $subjects[($d * count($periods) + $p) % $subjects->count()];
+                    $subject = $subjects[($d * count($periods) + $p + $setup['offset']) % $subjects->count()];
 
                     ClassRoutine::create([
                         'academic_session_id' => $this->session->id,
@@ -261,7 +263,6 @@ class DemoDataSeeder extends Seeder
             }
         }
     }
-
     private function seedNotices(): void
     {
         $seven = SchoolClass::where('name', 'Class Seven')->firstOrFail();

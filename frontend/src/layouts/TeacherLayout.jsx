@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
+import SchoolLogo from '../components/SchoolLogo'
+
+const links = [
+  { to: '/teacher/dashboard', label: 'Dashboard' },
+  { to: '/teacher/profile', label: 'My Profile' },
+  { to: '/teacher/classes', label: 'My Classes' },
+  { to: '/teacher/students', label: 'Student List' },
+  { to: '/teacher/attendance', label: 'Attendance' },
+  { to: '/teacher/routine', label: 'Class Routine' },
+  { to: '/teacher/notices', label: 'Notices' },
+]
+
+export default function TeacherLayout() {
+  const { user, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const linkClass = ({ isActive }) =>
+    'block rounded px-3 py-2 text-sm font-medium ' +
+    (isActive ? 'bg-white text-forest-800' : 'text-forest-100 hover:bg-forest-700')
+
+  return (
+    <div className="min-h-screen">
+      {/* Dark overlay behind the menu on phones */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar: always visible on large screens, a drawer on phones */}
+      <aside
+        className={
+          'fixed inset-y-0 left-0 z-40 w-64 flex-col bg-forest-800 text-white lg:flex ' +
+          (menuOpen ? 'flex' : 'hidden')
+        }
+      >
+        <div className="flex items-center gap-3 border-b border-forest-700 px-4 py-4">
+          <SchoolLogo size={40} />
+          <div>
+            <p className="text-sm font-semibold leading-tight">Shahid Model School &amp; College</p>
+            <p className="text-xs text-forest-200">Teacher Portal</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={linkClass}
+              onClick={() => setMenuOpen(false)}
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="space-y-1 border-t border-forest-700 px-3 py-3">
+          <NavLink
+            to="/teacher/change-password"
+            className={linkClass}
+            onClick={() => setMenuOpen(false)}
+          >
+            Change Password
+          </NavLink>
+          <button
+            onClick={logout}
+            className="block w-full rounded px-3 py-2 text-left text-sm font-medium text-forest-100 hover:bg-forest-700"
+          >
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main area */}
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4">
+          <button
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded border border-gray-300 px-3 py-1 text-sm text-gray-700 lg:hidden"
+          >
+            ☰ Menu
+          </button>
+          <p className="hidden text-sm font-medium text-forest-700 lg:block">
+            Teacher Portal
+          </p>
+
+          <div className="text-right">
+            <p className="text-sm font-medium text-gray-800">{user.name}</p>
+            <p className="text-xs text-gray-500">{user.login_id}</p>
+          </div>
+        </header>
+
+        <main className="p-4 sm:p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

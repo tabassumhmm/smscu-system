@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Student\PhotoController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
 use App\Http\Controllers\Api\Student\RoutineController;
+use App\Http\Controllers\Api\Teacher\DashboardController as TeacherDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -21,7 +22,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// Everything under /api/student requires a valid token AND the student role.
+// ---------- Student APIs: valid token AND the student role ----------
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::patch('profile', [ProfileController::class, 'update']);
@@ -42,4 +43,9 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
     Route::get('notices/{id}/attachment', [NoticeController::class, 'attachment'])->whereNumber('id');
 
     Route::get('fees', [FeeController::class, 'index']);
+});
+
+// ---------- Teacher APIs: valid token AND the teacher role ----------
+Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(function () {
+    Route::get('dashboard', [TeacherDashboardController::class, 'index']);
 });

@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { homePath } from '../auth/roles'
 import SchoolLogo from '../components/SchoolLogo'
 
-// Turn any error into a clear message for the student
+// Turn any error into a clear message
 function messageFromError(error) {
-  if (error.message === 'STUDENT_ONLY') return 'This portal is for students only.'
+  if (error.message === 'NO_PORTAL') {
+    return 'This account does not have access to a portal yet. Please contact the school office.'
+  }
   if (!error.response) return 'Cannot reach the server. Please check your connection and try again.'
 
   const { status, data } = error.response
@@ -32,8 +35,8 @@ export default function LoginPage() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Already logged in? Go straight to the dashboard.
-  if (user) return <Navigate to="/dashboard" replace />
+  // Already logged in? Go straight to your own portal.
+  if (user && homePath(user.role)) return <Navigate to={homePath(user.role)} replace />
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -41,15 +44,16 @@ export default function LoginPage() {
 
     // Simple checks in the browser first (Laravel checks again on the server)
     const errors = {}
-    if (!loginId.trim()) errors.loginId = 'Please enter your Student ID.'
+    if (!loginId.trim()) errors.loginId = 'Please enter your Student ID or Teacher ID.'
     if (!password) errors.password = 'Please enter your password.'
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
 
     setSubmitting(true)
     try {
-      await login(loginId.trim(), password, remember)
-      navigate('/dashboard', { replace: true })
+      const loggedIn = await login(loginId.trim(), password, remember)
+      // The role decides which portal opens
+      navigate(homePath(loggedIn.role), { replace: true })
     } catch (error) {
       setFormError(messageFromError(error))
     } finally {
@@ -71,9 +75,9 @@ export default function LoginPage() {
 
         {/* Login form */}
         <div className="px-6 py-6">
-          <h2 className="text-lg font-semibold text-gray-800">Student Login</h2>
+          <h2 className="text-lg font-semibold text-gray-800">Portal Login</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Sign in with your Student ID and password.
+            Sign in with your Student ID or Teacher ID and password.
           </p>
 
           {formError && (
@@ -88,7 +92,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
             <div>
               <label htmlFor="loginId" className="block text-sm font-medium text-gray-700">
-                Student ID
+                Student ID / Teacher ID
               </label>
               <input
                 id="loginId"
@@ -96,7 +100,7 @@ export default function LoginPage() {
                 autoComplete="username"
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value)}
-                placeholder="Enter your Student ID"
+                placeholder="Enter your ID"
                 className={inputClass(fieldErrors.loginId)}
               />
               {fieldErrors.loginId && (
@@ -169,7 +173,7 @@ export default function LoginPage() {
           {showHelp && (
             <div className="mt-3 rounded border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
               Online password recovery is not available yet. If you have forgotten your
-              password, please contact the school office with your Student ID so it can be reset.
+              password, please contact the school office with your ID so it can be reset.
             </div>
           )}
         </div>

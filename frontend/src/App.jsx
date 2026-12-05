@@ -1,8 +1,13 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
+import HomeRedirect from './auth/HomeRedirect'
 import StudentLayout from './layouts/StudentLayout'
+import TeacherLayout from './layouts/TeacherLayout'
 import LoginPage from './pages/LoginPage'
+import PlaceholderPage from './pages/PlaceholderPage'
+
+// Student Portal pages
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
 import PrintProfilePage from './pages/PrintProfilePage'
@@ -14,6 +19,9 @@ import NoticesPage from './pages/NoticesPage'
 import FeesPage from './pages/FeesPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 
+// Teacher Portal pages
+import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage'
+
 export default function App() {
   return (
     <AuthProvider>
@@ -21,7 +29,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
-          {/* Everything inside here needs a logged-in STUDENT */}
+          {/* ---------- Student Portal: needs a logged-in STUDENT ---------- */}
           <Route element={<ProtectedRoute role="student" />}>
             {/* Print sheets have no sidebar, so they sit outside the layout */}
             <Route path="/profile/print" element={<PrintProfilePage />} />
@@ -39,7 +47,22 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          {/* ---------- Teacher Portal: needs a logged-in TEACHER ---------- */}
+          <Route element={<ProtectedRoute role="teacher" />}>
+            <Route element={<TeacherLayout />}>
+              <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
+              <Route path="/teacher/profile" element={<PlaceholderPage title="My Profile" step="Step T6" />} />
+              <Route path="/teacher/classes" element={<PlaceholderPage title="My Classes" step="Step T3" />} />
+              <Route path="/teacher/students" element={<PlaceholderPage title="Student List" step="Step T3" />} />
+              <Route path="/teacher/attendance" element={<PlaceholderPage title="Attendance" step="Step T4" />} />
+              <Route path="/teacher/routine" element={<PlaceholderPage title="Class Routine" step="Step T5" />} />
+              <Route path="/teacher/notices" element={<PlaceholderPage title="Notices" step="Step T6" />} />
+              <Route path="/teacher/change-password" element={<PlaceholderPage title="Change Password" step="Step T6" />} />
+            </Route>
+          </Route>
+
+          {/* Everything else: send each person to their own home */}
+          <Route path="*" element={<HomeRedirect />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

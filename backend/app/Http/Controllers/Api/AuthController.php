@@ -22,7 +22,7 @@ class AuthController extends Controller
 
         // Same message for "no such ID" and "wrong password" on purpose
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return response()->json(['message' => 'Invalid Student ID or password.'], 401);
+            return response()->json(['message' => 'Invalid ID or password.'], 401);
         }
 
         if (! $user->is_active) {
