@@ -9,7 +9,7 @@ import AttendancePage from './pages/AttendancePage'
 import ResultsPage from './pages/ResultsPage'
 import RoutinePage from './pages/RoutinePage'
 import NoticesPage from './pages/NoticesPage'
-import PlaceholderPage from './pages/PlaceholderPage'
+import FeesPage from './pages/FeesPage'
 
 export default function App() {
   return (
@@ -27,7 +27,7 @@ export default function App() {
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/routine" element={<RoutinePage />} />
               <Route path="/notices" element={<NoticesPage />} />
-              <Route path="/fees" element={<PlaceholderPage title="Fee Status" step="Step 20" />} />
+              <Route path="/fees" element={<FeesPage />} />
             </Route>
           </Route>
 

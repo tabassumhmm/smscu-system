@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
+use App\Http\Controllers\Api\Student\FeeController;
 use App\Http\Controllers\Api\Student\NoticeController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
@@ -31,4 +32,6 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
 
     Route::get('notices', [NoticeController::class, 'index']);
     Route::get('notices/{id}/attachment', [NoticeController::class, 'attachment'])->whereNumber('id');
+
+    Route::get('fees', [FeeController::class, 'index']);
 });
