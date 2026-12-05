@@ -10,6 +10,7 @@ import ResultsPage from './pages/ResultsPage'
 import RoutinePage from './pages/RoutinePage'
 import NoticesPage from './pages/NoticesPage'
 import FeesPage from './pages/FeesPage'
+import ChangePasswordPage from './pages/ChangePasswordPage'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/routine" element={<RoutinePage />} />
               <Route path="/notices" element={<NoticesPage />} />
               <Route path="/fees" element={<FeesPage />} />
+              <Route path="/change-password" element={<ChangePasswordPage />} />
             </Route>
           </Route>
 

@@ -59,7 +59,14 @@ export default function StudentLayout() {
           ))}
         </nav>
 
-        <div className="border-t border-forest-700 px-3 py-3">
+        <div className="space-y-1 border-t border-forest-700 px-3 py-3">
+          <NavLink
+            to="/change-password"
+            className={linkClass}
+            onClick={() => setMenuOpen(false)}
+          >
+            Change Password
+          </NavLink>
           <button
             onClick={logout}
             className="block w-full rounded px-3 py-2 text-left text-sm font-medium text-forest-100 hover:bg-forest-700"

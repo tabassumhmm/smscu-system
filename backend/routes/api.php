@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
 use App\Http\Controllers\Api\Student\NoticeController;
+use App\Http\Controllers\Api\Student\PasswordController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
 use App\Http\Controllers\Api\Student\RoutineController;
@@ -23,6 +24,9 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::patch('profile', [ProfileController::class, 'update']);
+
+    // At most 5 attempts per minute, so the current password cannot be guessed
+    Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 
     Route::get('attendance', [AttendanceController::class, 'index']);
     Route::get('results', [ResultController::class, 'index']);
