@@ -53,7 +53,7 @@ class ProfileController extends Controller
                 'email'             => $s->email,
                 'present_address'   => $s->present_address,
                 'permanent_address' => $s->permanent_address,
-                'photo_url'         => $s->photo_path ? asset('storage/' . $s->photo_path) : null,
+                'photo_url'         => $s->photo_path ? '/storage/' . $s->photo_path : null,
             ],
             'academic' => [
                 'session'         => $e?->academicSession?->name,

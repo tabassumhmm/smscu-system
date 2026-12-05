@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../api/client'
 
 // ---------- Small helpers ----------
@@ -82,12 +83,20 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null)
   const [loadError, setLoadError] = useState('')
 
+  // Contact details editing
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({})
   const [errors, setErrors] = useState({})
   const [saveError, setSaveError] = useState('')
   const [success, setSuccess] = useState('')
   const [saving, setSaving] = useState(false)
+
+  // Photo upload
+  const fileInput = useRef(null)
+  const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState(null)
+  const [photoError, setPhotoError] = useState('')
+  const [uploading, setUploading] = useState(false)
 
   // Real data: Laravel finds the student from the login token
   useEffect(() => {
@@ -96,6 +105,8 @@ export default function ProfilePage() {
       .then((response) => setProfile(response.data.data))
       .catch(() => setLoadError('Could not load your profile. Please refresh the page.'))
   }, [])
+
+  // ----- Contact details -----
 
   function startEditing() {
     const p = profile.personal
@@ -144,6 +155,65 @@ export default function ProfilePage() {
     }
   }
 
+  // ----- Photo upload -----
+
+  function clearPhoto() {
+    if (photoPreview) URL.revokeObjectURL(photoPreview)
+    setPhotoFile(null)
+    setPhotoPreview(null)
+  }
+
+  function chooseFile(event) {
+    const file = event.target.files[0]
+    event.target.value = '' // lets the student pick the same file again
+    setPhotoError('')
+    setSuccess('')
+    if (!file) return
+
+    // Quick checks in the browser. Laravel checks the real file again on the server.
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setPhotoError('Please choose a JPG or PNG image.')
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setPhotoError('The photo must not be larger than 2 MB.')
+      return
+    }
+
+    clearPhoto()
+    setPhotoFile(file)
+    setPhotoPreview(URL.createObjectURL(file))
+  }
+
+  async function uploadPhoto() {
+    setUploading(true)
+    setPhotoError('')
+
+    try {
+      const formData = new FormData()
+      formData.append('photo', photoFile)
+
+      const response = await api.post('/student/profile/photo', formData)
+
+      setProfile({
+        ...profile,
+        personal: { ...profile.personal, photo_url: response.data.data.photo_url },
+      })
+      setSuccess(response.data.message)
+      clearPhoto()
+    } catch (error) {
+      if (error.response?.status === 422) {
+        setPhotoError(Object.values(error.response.data.errors)[0][0])
+      } else if (error.response?.status === 429) {
+        setPhotoError('Too many attempts. Please wait a minute and try again.')
+      } else {
+        setPhotoError('Could not upload the photo. Please try again.')
+      }
+    } finally {
+      setUploading(false)
+    }
+  }
+
   if (loadError) {
     return <p className="rounded bg-red-50 p-4 text-sm text-red-700">{loadError}</p>
   }
@@ -152,25 +222,72 @@ export default function ProfilePage() {
   }
 
   const { personal, academic, guardian } = profile
+  const shownPhoto = photoPreview || personal.photo_url
 
   return (
     <div className="space-y-6">
-      {/* Header card */}
-      <section className="flex items-center gap-5 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-        {personal.photo_url ? (
-          <img
-            src={personal.photo_url}
-            alt={'Photograph of ' + personal.full_name}
-            className="h-24 w-24 rounded-full border border-gray-200 object-cover"
+      {/* Header card with photograph */}
+      <section className="flex flex-col gap-5 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start">
+        <div className="flex flex-col items-center gap-2">
+          {shownPhoto ? (
+            <img
+              src={shownPhoto}
+              alt={'Photograph of ' + personal.full_name}
+              className="h-28 w-28 rounded-full border border-gray-200 object-cover"
+            />
+          ) : (
+            <div
+              className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-forest-100 text-3xl font-semibold text-forest-700"
+              aria-label="No photograph uploaded"
+            >
+              {initials(personal.full_name)}
+            </div>
+          )}
+
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={chooseFile}
+            className="hidden"
           />
-        ) : (
-          <div
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-forest-100 text-2xl font-semibold text-forest-700"
-            aria-label="No photograph uploaded"
-          >
-            {initials(personal.full_name)}
-          </div>
-        )}
+
+          {!photoFile ? (
+            <button
+              onClick={() => fileInput.current.click()}
+              className="rounded border border-forest-700 px-3 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50"
+            >
+              {personal.photo_url ? 'Change photo' : 'Upload photo'}
+            </button>
+          ) : (
+            <div className="flex gap-2">
+              <button
+                onClick={uploadPhoto}
+                disabled={uploading}
+                className="rounded bg-forest-700 px-3 py-1 text-sm font-medium text-white hover:bg-forest-800 disabled:opacity-60"
+              >
+                {uploading ? 'Saving...' : 'Save photo'}
+              </button>
+              <button
+                onClick={clearPhoto}
+                disabled={uploading}
+                className="rounded border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          <p className="max-w-[11rem] text-center text-xs text-gray-500">
+            JPG or PNG, up to 2 MB, at least 150 × 150 pixels.
+          </p>
+          {photoError && (
+            <p role="alert" className="max-w-[14rem] text-center text-sm text-red-600">
+              {photoError}
+            </p>
+          )}
+        </div>
+
         <div>
           <h1 className="text-2xl font-semibold text-forest-700">{personal.full_name}</h1>
           {personal.full_name_bn && <p className="text-gray-600">{personal.full_name_bn}</p>}
@@ -180,6 +297,12 @@ export default function ProfilePage() {
           <p className="text-sm text-gray-600">
             {academic.class}, Section {academic.section}, Roll {academic.roll_number}
           </p>
+          <Link
+            to="/profile/print"
+            className="mt-2 inline-block rounded border border-forest-700 px-3 py-1 text-sm font-medium text-forest-700 hover:bg-forest-50"
+          >
+            Print profile
+          </Link>
         </div>
       </section>
 
@@ -201,7 +324,7 @@ export default function ProfilePage() {
         </dl>
       </Section>
 
-      {/* Contact details (the only editable section) */}
+      {/* Contact details (editable) */}
       <Section
         title="Contact Details"
         description="You can update this section."

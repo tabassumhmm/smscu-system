@@ -18,3 +18,13 @@ body {
   background-color: #f3f4f6;
   color: #1f2937;
 }
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background-color: white;
+  }
+}

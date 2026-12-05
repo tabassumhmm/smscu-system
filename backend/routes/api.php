@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
 use App\Http\Controllers\Api\Student\NoticeController;
 use App\Http\Controllers\Api\Student\PasswordController;
+use App\Http\Controllers\Api\Student\PhotoController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
 use App\Http\Controllers\Api\Student\RoutineController;
@@ -24,6 +25,9 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
     Route::patch('profile', [ProfileController::class, 'update']);
+
+    // File uploads must use POST (PHP does not read uploads sent with PUT or PATCH)
+    Route::post('profile/photo', [PhotoController::class, 'update'])->middleware('throttle:10,1');
 
     // At most 5 attempts per minute, so the current password cannot be guessed
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
