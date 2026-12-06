@@ -4,7 +4,9 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import HomeRedirect from './auth/HomeRedirect'
 import StudentLayout from './layouts/StudentLayout'
 import TeacherLayout from './layouts/TeacherLayout'
+import AdminLayout from './layouts/AdminLayout'
 import LoginPage from './pages/LoginPage'
+import PlaceholderPage from './pages/PlaceholderPage'
 
 // Student Portal pages
 import DashboardPage from './pages/DashboardPage'
@@ -26,6 +28,11 @@ import TeacherStudentsPage from './pages/teacher/TeacherStudentsPage'
 import TeacherStudentDetailPage from './pages/teacher/TeacherStudentDetailPage'
 import TeacherAttendancePage from './pages/teacher/TeacherAttendancePage'
 import TeacherRoutinePage from './pages/teacher/TeacherRoutinePage'
+
+// Admin Portal pages
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+
+const ADMIN_ROLES = ['school_admin', 'super_admin']
 
 export default function App() {
   return (
@@ -64,6 +71,24 @@ export default function App() {
               <Route path="/teacher/routine" element={<TeacherRoutinePage />} />
               <Route path="/teacher/notices" element={<NoticesPage base="/teacher" />} />
               <Route path="/teacher/change-password" element={<ChangePasswordPage endpoint="/teacher/password" />} />
+            </Route>
+          </Route>
+
+          {/* ---------- Admin Portal: needs a logged-in ADMIN ---------- */}
+          <Route element={<ProtectedRoute role={ADMIN_ROLES} />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+              <Route path="/admin/students" element={<PlaceholderPage title="Student Management" step="Step A2" />} />
+              <Route path="/admin/students/new" element={<PlaceholderPage title="Add Student" step="Step A2" />} />
+              <Route path="/admin/teachers" element={<PlaceholderPage title="Teacher Management" step="Step A3" />} />
+              <Route path="/admin/teachers/new" element={<PlaceholderPage title="Add Teacher" step="Step A3" />} />
+              <Route path="/admin/classes" element={<PlaceholderPage title="Class Management" step="Step A5" />} />
+              <Route path="/admin/sections" element={<PlaceholderPage title="Section Management" step="Step A5" />} />
+              <Route path="/admin/assignments" element={<PlaceholderPage title="Teacher Assignments" step="Step A4" />} />
+              <Route path="/admin/enrollments" element={<PlaceholderPage title="Student Enrollments" step="Step A6" />} />
+              <Route path="/admin/notices" element={<PlaceholderPage title="Notice Management" step="Step A7" />} />
+              <Route path="/admin/notices/new" element={<PlaceholderPage title="Publish Notice" step="Step A7" />} />
+              <Route path="/admin/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
             </Route>
           </Route>
 

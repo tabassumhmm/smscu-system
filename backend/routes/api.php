@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
@@ -70,10 +71,17 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
 
     Route::get('routine', [TeacherRoutineController::class, 'index']);
 
-    // The same password code serves both roles: it only ever uses the logged-in user.
+    // The same password code serves every role: it only ever uses the logged-in user.
     // At most 5 attempts per minute, so the current password cannot be guessed.
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 
     Route::get('notices', [TeacherNoticeController::class, 'index']);
     Route::get('notices/{id}/attachment', [TeacherNoticeController::class, 'attachment'])->whereNumber('id');
+});
+
+// ---------- Admin APIs: valid token AND an admin role ----------
+Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('admin')->group(function () {
+    Route::get('dashboard', [AdminDashboardController::class, 'index']);
+
+    Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });
