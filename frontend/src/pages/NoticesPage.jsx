@@ -11,7 +11,8 @@ function formatDate(iso) {
   })
 }
 
-export default function NoticesPage() {
+// Shared by both portals. Students use the default, teachers pass base="/teacher".
+export default function NoticesPage({ base = '/student' }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState(null)
@@ -19,16 +20,16 @@ export default function NoticesPage() {
 
   useEffect(() => {
     api
-      .get('/student/notices')
+      .get(base + '/notices')
       .then((response) => setData(response.data.data))
       .catch(() => setError('Could not load notices. Please refresh the page.'))
-  }, [])
+  }, [base])
 
   // The download carries the login token, then saves the file in the browser
   async function downloadAttachment(notice) {
     setDownloadError('')
     try {
-      const response = await api.get('/student/notices/' + notice.id + '/attachment', {
+      const response = await api.get(base + '/notices/' + notice.id + '/attachment', {
         responseType: 'blob',
       })
       const url = URL.createObjectURL(response.data)

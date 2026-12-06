@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Student\RoutineController;
 use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Controllers\Api\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Api\Teacher\NoticeController as TeacherNoticeController;
 use App\Http\Controllers\Api\Teacher\RoutineController as TeacherRoutineController;
 use App\Http\Controllers\Api\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
@@ -64,4 +65,11 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
     Route::put('attendance', [TeacherAttendanceController::class, 'store'])->middleware('throttle:30,1');
 
     Route::get('routine', [TeacherRoutineController::class, 'index']);
+
+    // The same password code serves both roles: it only ever uses the logged-in user.
+    // At most 5 attempts per minute, so the current password cannot be guessed.
+    Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
+
+    Route::get('notices', [TeacherNoticeController::class, 'index']);
+    Route::get('notices/{id}/attachment', [TeacherNoticeController::class, 'attachment'])->whereNumber('id');
 });

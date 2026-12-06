@@ -56,14 +56,14 @@ export default function App() {
           <Route element={<ProtectedRoute role="teacher" />}>
             <Route element={<TeacherLayout />}>
               <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
-              <Route path="/teacher/profile" element={<PlaceholderPage title="My Profile" step="Step T6" />} />
+              <Route path="/teacher/profile" element={<PlaceholderPage title="My Profile" step="Step T6b" />} />
               <Route path="/teacher/classes" element={<TeacherClassesPage />} />
               <Route path="/teacher/students" element={<TeacherStudentsPage />} />
               <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />
               <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
               <Route path="/teacher/routine" element={<TeacherRoutinePage />} />
-              <Route path="/teacher/notices" element={<PlaceholderPage title="Notices" step="Step T6" />} />
-              <Route path="/teacher/change-password" element={<PlaceholderPage title="Change Password" step="Step T6" />} />
+              <Route path="/teacher/notices" element={<NoticesPage base="/teacher" />} />
+              <Route path="/teacher/change-password" element={<ChangePasswordPage endpoint="/teacher/password" />} />
             </Route>
           </Route>
 

@@ -7,7 +7,8 @@ const inputClass = (hasError) =>
 
 const emptyForm = { current_password: '', password: '', password_confirmation: '' }
 
-export default function ChangePasswordPage() {
+// Shared by both portals. Students use the default, teachers pass "/teacher/password".
+export default function ChangePasswordPage({ endpoint = '/student/password' }) {
   const [form, setForm] = useState(emptyForm)
   const [show, setShow] = useState(false)
   const [errors, setErrors] = useState({})
@@ -37,7 +38,7 @@ export default function ChangePasswordPage() {
 
     setSaving(true)
     try {
-      const response = await api.put('/student/password', form)
+      const response = await api.put(endpoint, form)
       setSuccess(response.data.message)
       setForm(emptyForm)
       setErrors({})
