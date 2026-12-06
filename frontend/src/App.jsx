@@ -25,6 +25,7 @@ import TeacherClassesPage from './pages/teacher/TeacherClassesPage'
 import TeacherStudentsPage from './pages/teacher/TeacherStudentsPage'
 import TeacherStudentDetailPage from './pages/teacher/TeacherStudentDetailPage'
 import TeacherAttendancePage from './pages/teacher/TeacherAttendancePage'
+import TeacherRoutinePage from './pages/teacher/TeacherRoutinePage'
 
 export default function App() {
   return (
@@ -60,7 +61,7 @@ export default function App() {
               <Route path="/teacher/students" element={<TeacherStudentsPage />} />
               <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />
               <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
-              <Route path="/teacher/routine" element={<PlaceholderPage title="Class Routine" step="Step T5" />} />
+              <Route path="/teacher/routine" element={<TeacherRoutinePage />} />
               <Route path="/teacher/notices" element={<PlaceholderPage title="Notices" step="Step T6" />} />
               <Route path="/teacher/change-password" element={<PlaceholderPage title="Change Password" step="Step T6" />} />
             </Route>

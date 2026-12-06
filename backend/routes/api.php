@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Student\RoutineController;
 use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Controllers\Api\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Api\Teacher\RoutineController as TeacherRoutineController;
 use App\Http\Controllers\Api\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,4 +62,6 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
     Route::get('attendance/history', [TeacherAttendanceController::class, 'history']);
     Route::get('attendance', [TeacherAttendanceController::class, 'show']);
     Route::put('attendance', [TeacherAttendanceController::class, 'store'])->middleware('throttle:30,1');
+
+    Route::get('routine', [TeacherRoutineController::class, 'index']);
 });
