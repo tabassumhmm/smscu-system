@@ -1,13 +1,20 @@
-// A round photo, or the person's initials when there is no photo
-export default function Avatar({ photoUrl, name, className = 'h-10 w-10 text-sm' }) {
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
+// Titles such as "Mrs." are skipped, so "Mrs. Farzana Akter" shows FA, not MF
+const TITLES = /^(mr|mrs|ms|miss|dr|md|prof)\.?$/i
+
+function initialsOf(name) {
+  const words = name.split(' ').filter(Boolean)
+  const real = words.filter((word) => !TITLES.test(word))
+  const parts = real.length > 0 ? real : words
+
+  return parts
     .slice(0, 2)
     .map((word) => word[0])
     .join('')
     .toUpperCase()
+}
 
+// A round photo, or the person's initials when there is no photo
+export default function Avatar({ photoUrl, name, className = 'h-10 w-10 text-sm' }) {
   if (photoUrl) {
     return (
       <img
@@ -26,7 +33,7 @@ export default function Avatar({ photoUrl, name, className = 'h-10 w-10 text-sm'
         className
       }
     >
-      {initials}
+      {initialsOf(name)}
     </div>
   )
 }

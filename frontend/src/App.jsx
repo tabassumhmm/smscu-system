@@ -5,7 +5,6 @@ import HomeRedirect from './auth/HomeRedirect'
 import StudentLayout from './layouts/StudentLayout'
 import TeacherLayout from './layouts/TeacherLayout'
 import LoginPage from './pages/LoginPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 
 // Student Portal pages
 import DashboardPage from './pages/DashboardPage'
@@ -21,6 +20,7 @@ import ChangePasswordPage from './pages/ChangePasswordPage'
 
 // Teacher Portal pages
 import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage'
+import TeacherProfilePage from './pages/teacher/TeacherProfilePage'
 import TeacherClassesPage from './pages/teacher/TeacherClassesPage'
 import TeacherStudentsPage from './pages/teacher/TeacherStudentsPage'
 import TeacherStudentDetailPage from './pages/teacher/TeacherStudentDetailPage'
@@ -56,7 +56,7 @@ export default function App() {
           <Route element={<ProtectedRoute role="teacher" />}>
             <Route element={<TeacherLayout />}>
               <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
-              <Route path="/teacher/profile" element={<PlaceholderPage title="My Profile" step="Step T6b" />} />
+              <Route path="/teacher/profile" element={<TeacherProfilePage />} />
               <Route path="/teacher/classes" element={<TeacherClassesPage />} />
               <Route path="/teacher/students" element={<TeacherStudentsPage />} />
               <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />

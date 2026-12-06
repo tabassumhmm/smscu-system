@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceCo
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Controllers\Api\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Api\Teacher\NoticeController as TeacherNoticeController;
+use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\Teacher\RoutineController as TeacherRoutineController;
 use App\Http\Controllers\Api\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,9 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
 // ---------- Teacher APIs: valid token AND the teacher role ----------
 Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(function () {
     Route::get('dashboard', [TeacherDashboardController::class, 'index']);
+
+    Route::get('profile', [TeacherProfileController::class, 'show']);
+    Route::patch('profile', [TeacherProfileController::class, 'update']);
 
     Route::get('classes', [TeacherClassController::class, 'index']);
 
