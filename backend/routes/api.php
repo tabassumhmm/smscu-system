@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
+use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
@@ -82,6 +84,18 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
 // ---------- Admin APIs: valid token AND an admin role ----------
 Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('admin')->group(function () {
     Route::get('dashboard', [AdminDashboardController::class, 'index']);
+
+    // Reference data for the forms and filters
+    Route::get('options', [AdminOptionsController::class, 'index']);
+
+    // Student management
+    Route::get('students', [AdminStudentController::class, 'index']);
+    Route::post('students', [AdminStudentController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('students/{code}', [AdminStudentController::class, 'show']);
+    Route::put('students/{code}', [AdminStudentController::class, 'update']);
+    Route::post('students/{code}/photo', [AdminStudentController::class, 'photo'])->middleware('throttle:20,1');
+    Route::patch('students/{code}/status', [AdminStudentController::class, 'status']);
+    Route::post('students/{code}/reset-password', [AdminStudentController::class, 'resetPassword'])->middleware('throttle:20,1');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });

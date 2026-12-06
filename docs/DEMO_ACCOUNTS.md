@@ -22,3 +22,9 @@ Never use these passwords for real students or teachers.
 | Mr. Imran Hossain | TCH-2026-002 | English, Class Seven A and Class Nine B |
 
 Reset the demo data: `php artisan migrate:fresh --seed` (run inside `backend`)
+
+## Administrator (password: Admin@2026)
+
+| Administrator | Login ID | Role |
+|---|---|---|
+| Mr. Tarek Mahmud | ADM-2026-001 | school_admin |

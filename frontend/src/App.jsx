@@ -31,6 +31,9 @@ import TeacherRoutinePage from './pages/teacher/TeacherRoutinePage'
 
 // Admin Portal pages
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminStudentsPage from './pages/admin/AdminStudentsPage'
+import AdminStudentFormPage from './pages/admin/AdminStudentFormPage'
+import AdminStudentDetailPage from './pages/admin/AdminStudentDetailPage'
 
 const ADMIN_ROLES = ['school_admin', 'super_admin']
 
@@ -78,8 +81,10 @@ export default function App() {
           <Route element={<ProtectedRoute role={ADMIN_ROLES} />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-              <Route path="/admin/students" element={<PlaceholderPage title="Student Management" step="Step A2" />} />
-              <Route path="/admin/students/new" element={<PlaceholderPage title="Add Student" step="Step A2" />} />
+              <Route path="/admin/students" element={<AdminStudentsPage />} />
+              <Route path="/admin/students/new" element={<AdminStudentFormPage />} />
+              <Route path="/admin/students/:code" element={<AdminStudentDetailPage />} />
+              <Route path="/admin/students/:code/edit" element={<AdminStudentFormPage />} />
               <Route path="/admin/teachers" element={<PlaceholderPage title="Teacher Management" step="Step A3" />} />
               <Route path="/admin/teachers/new" element={<PlaceholderPage title="Add Teacher" step="Step A3" />} />
               <Route path="/admin/classes" element={<PlaceholderPage title="Class Management" step="Step A5" />} />
