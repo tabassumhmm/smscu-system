@@ -232,7 +232,11 @@ export default function AttendancePage() {
                     </td>
                     <td className="px-5 py-2 text-gray-600">{record.remarks || '-'}</td>
                     <td className="px-5 py-2 text-xs text-gray-500">
-                      {record.is_sample ? 'Sample' : 'School record'}
+                      {record.source === 'teacher'
+                        ? 'Teacher recorded'
+                        : record.source === 'sample'
+                          ? 'Sample record'
+                          : 'School record'}
                     </td>
                   </tr>
                 ))}

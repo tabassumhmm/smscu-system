@@ -15,7 +15,7 @@ class AttendanceController extends Controller
 
         $records = $student->attendance()
             ->orderByDesc('date')
-            ->get(['date', 'status', 'remarks', 'is_sample']);
+            ->get(['date', 'status', 'remarks', 'is_sample', 'marked_by']);
 
         $total   = $records->count();
         $present = $records->where('status', 'present')->count();
@@ -37,6 +37,8 @@ class AttendanceController extends Controller
                     'status'    => $r->status,
                     'remarks'   => $r->remarks,
                     'is_sample' => $r->is_sample,
+                    // sample = demonstration data, teacher = recorded by a teacher, school = other
+                    'source'    => $r->is_sample ? 'sample' : ($r->marked_by ? 'teacher' : 'school'),
                 ])->values(),
                 'includes_sample_data' => $records->contains('is_sample', true),
             ],

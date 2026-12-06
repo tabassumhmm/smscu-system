@@ -9,7 +9,10 @@ use App\Http\Controllers\Api\Student\PhotoController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\ResultController;
 use App\Http\Controllers\Api\Student\RoutineController;
+use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceController;
+use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Controllers\Api\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Api\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -48,4 +51,14 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
 // ---------- Teacher APIs: valid token AND the teacher role ----------
 Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(function () {
     Route::get('dashboard', [TeacherDashboardController::class, 'index']);
+
+    Route::get('classes', [TeacherClassController::class, 'index']);
+
+    Route::get('students', [TeacherStudentController::class, 'index']);
+    Route::get('students/{code}', [TeacherStudentController::class, 'show']);
+
+    Route::get('attendance/options', [TeacherAttendanceController::class, 'options']);
+    Route::get('attendance/history', [TeacherAttendanceController::class, 'history']);
+    Route::get('attendance', [TeacherAttendanceController::class, 'show']);
+    Route::put('attendance', [TeacherAttendanceController::class, 'store'])->middleware('throttle:30,1');
 });

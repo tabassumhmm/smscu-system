@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\StudentEnrollment;
 use App\Models\Teacher;
+use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -70,5 +71,23 @@ class TeacherAccess
             ->where('school_class_id', $classId)
             ->where('section_id', $sectionId)
             ->count();
+    }
+
+    // Class + section combinations the teacher may take attendance for.
+    // Current academic session only. The subject does not matter.
+    public function attendanceSections(): Collection
+    {
+        return $this->assignments()
+            ->filter(fn ($a) => $a->academicSession->is_current)
+            ->unique(fn ($a) => $a->school_class_id . '-' . $a->section_id)
+            ->values();
+    }
+
+    // The assignment that allows attendance for this class and section, or null
+    public function attendanceAssignment(int $classId, int $sectionId): ?TeacherAssignment
+    {
+        return $this->attendanceSections()->first(
+            fn ($a) => (int) $a->school_class_id === $classId && (int) $a->section_id === $sectionId
+        );
     }
 }

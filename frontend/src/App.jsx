@@ -21,6 +21,10 @@ import ChangePasswordPage from './pages/ChangePasswordPage'
 
 // Teacher Portal pages
 import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage'
+import TeacherClassesPage from './pages/teacher/TeacherClassesPage'
+import TeacherStudentsPage from './pages/teacher/TeacherStudentsPage'
+import TeacherStudentDetailPage from './pages/teacher/TeacherStudentDetailPage'
+import TeacherAttendancePage from './pages/teacher/TeacherAttendancePage'
 
 export default function App() {
   return (
@@ -52,9 +56,10 @@ export default function App() {
             <Route element={<TeacherLayout />}>
               <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
               <Route path="/teacher/profile" element={<PlaceholderPage title="My Profile" step="Step T6" />} />
-              <Route path="/teacher/classes" element={<PlaceholderPage title="My Classes" step="Step T3" />} />
-              <Route path="/teacher/students" element={<PlaceholderPage title="Student List" step="Step T3" />} />
-              <Route path="/teacher/attendance" element={<PlaceholderPage title="Attendance" step="Step T4" />} />
+              <Route path="/teacher/classes" element={<TeacherClassesPage />} />
+              <Route path="/teacher/students" element={<TeacherStudentsPage />} />
+              <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />
+              <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
               <Route path="/teacher/routine" element={<PlaceholderPage title="Class Routine" step="Step T5" />} />
               <Route path="/teacher/notices" element={<PlaceholderPage title="Notices" step="Step T6" />} />
               <Route path="/teacher/change-password" element={<PlaceholderPage title="Change Password" step="Step T6" />} />
