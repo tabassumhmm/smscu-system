@@ -11,7 +11,7 @@ const links = [
   { to: '/admin/classes', label: 'Class Management' },
   { to: '/admin/sections', label: 'Section Management' },
   { to: '/admin/assignments', label: 'Teacher Assignments' },
-  { to: '/admin/enrollments', label: 'Student Enrollments', soon: true },
+  { to: '/admin/enrollments', label: 'Student Enrollments' },
   { to: '/admin/notices', label: 'Notice Management', soon: true },
 ]
 

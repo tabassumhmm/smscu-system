@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\AssignmentController as AdminAssignmentController;
 use App\Http\Controllers\Api\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\EnrollmentController as AdminEnrollmentController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
 use App\Http\Controllers\Api\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
@@ -128,6 +129,13 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
 
     Route::post('subjects', [AdminSubjectController::class, 'store'])->middleware('throttle:60,1');
     Route::put('subjects/{id}', [AdminSubjectController::class, 'update'])->whereNumber('id');
+
+    // Student enrollments, with history (the route order matters: the fixed path comes first)
+    Route::get('enrollments', [AdminEnrollmentController::class, 'index']);
+    Route::get('enrollments/available-students', [AdminEnrollmentController::class, 'availableStudents']);
+    Route::post('enrollments', [AdminEnrollmentController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('enrollments/{id}', [AdminEnrollmentController::class, 'show'])->whereNumber('id');
+    Route::put('enrollments/{id}', [AdminEnrollmentController::class, 'update'])->whereNumber('id');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });
