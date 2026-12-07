@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Api\Admin\TeacherController as AdminTeacherController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
@@ -96,6 +97,15 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::post('students/{code}/photo', [AdminStudentController::class, 'photo'])->middleware('throttle:20,1');
     Route::patch('students/{code}/status', [AdminStudentController::class, 'status']);
     Route::post('students/{code}/reset-password', [AdminStudentController::class, 'resetPassword'])->middleware('throttle:20,1');
+
+    // Teacher management
+    Route::get('teachers', [AdminTeacherController::class, 'index']);
+    Route::post('teachers', [AdminTeacherController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('teachers/{code}', [AdminTeacherController::class, 'show']);
+    Route::put('teachers/{code}', [AdminTeacherController::class, 'update']);
+    Route::post('teachers/{code}/photo', [AdminTeacherController::class, 'photo'])->middleware('throttle:20,1');
+    Route::patch('teachers/{code}/status', [AdminTeacherController::class, 'status']);
+    Route::post('teachers/{code}/reset-password', [AdminTeacherController::class, 'resetPassword'])->middleware('throttle:20,1');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });
