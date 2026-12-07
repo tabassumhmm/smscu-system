@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AssignmentController as AdminAssignmentController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
@@ -106,6 +107,12 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::post('teachers/{code}/photo', [AdminTeacherController::class, 'photo'])->middleware('throttle:20,1');
     Route::patch('teachers/{code}/status', [AdminTeacherController::class, 'status']);
     Route::post('teachers/{code}/reset-password', [AdminTeacherController::class, 'resetPassword'])->middleware('throttle:20,1');
+
+    // Teacher assignments
+    Route::get('assignments', [AdminAssignmentController::class, 'index']);
+    Route::post('assignments', [AdminAssignmentController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('assignments/{id}', [AdminAssignmentController::class, 'update'])->whereNumber('id');
+    Route::delete('assignments/{id}', [AdminAssignmentController::class, 'destroy'])->whereNumber('id');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });
