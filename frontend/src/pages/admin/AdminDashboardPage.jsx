@@ -26,9 +26,7 @@ function formatLongDate(iso) {
 const ACTIONS = [
   { to: '/admin/students/new', label: 'Add Student' },
   { to: '/admin/teachers/new', label: 'Add Teacher' },
-  { to: '/admin/classes', label: 'Create Class' },
-  { to: '/admin/sections', label: 'Create Section' },
-  { to: '/admin/notices/new', label: 'Publish Notice' },
+  { to: '/admin/assignments', label: 'Assign Teacher' },
 ]
 
 function SummaryCard({ label, value, note }) {
@@ -199,7 +197,7 @@ export default function AdminDashboardPage() {
           )}
         </Panel>
 
-        <Panel title="Recent notices" to="/admin/notices" linkText="View all">
+        <Panel title="Recent notices">
           {recent_notices.length === 0 ? (
             <Empty>No notices yet.</Empty>
           ) : (

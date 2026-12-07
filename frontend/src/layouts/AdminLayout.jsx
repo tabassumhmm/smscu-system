@@ -3,15 +3,16 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import SchoolLogo from '../components/SchoolLogo'
 
+// 'soon' = planned but not built in this phase, so it is shown but cannot be clicked
 const links = [
   { to: '/admin/dashboard', label: 'Dashboard' },
   { to: '/admin/students', label: 'Student Management' },
   { to: '/admin/teachers', label: 'Teacher Management' },
-  { to: '/admin/classes', label: 'Class Management' },
-  { to: '/admin/sections', label: 'Section Management' },
+  { to: '/admin/classes', label: 'Class Management', soon: true },
+  { to: '/admin/sections', label: 'Section Management', soon: true },
   { to: '/admin/assignments', label: 'Teacher Assignments' },
-  { to: '/admin/enrollments', label: 'Student Enrollments' },
-  { to: '/admin/notices', label: 'Notice Management' },
+  { to: '/admin/enrollments', label: 'Student Enrollments', soon: true },
+  { to: '/admin/notices', label: 'Notice Management', soon: true },
 ]
 
 export default function AdminLayout() {
@@ -48,16 +49,30 @@ export default function AdminLayout() {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={linkClass}
-              onClick={() => setMenuOpen(false)}
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          {links.map((link) =>
+            link.soon ? (
+              <span
+                key={link.to}
+                aria-disabled="true"
+                title="Planned for a later phase"
+                className="flex cursor-not-allowed items-center justify-between rounded px-3 py-2 text-sm font-medium text-forest-200 opacity-60"
+              >
+                {link.label}
+                <span className="rounded border border-forest-200 px-1.5 text-[10px] uppercase tracking-wide">
+                  Soon
+                </span>
+              </span>
+            ) : (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={linkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </NavLink>
+            ),
+          )}
         </nav>
 
         <div className="space-y-1 border-t border-forest-700 px-3 py-3">
