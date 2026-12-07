@@ -27,6 +27,8 @@ const ACTIONS = [
   { to: '/admin/students/new', label: 'Add Student' },
   { to: '/admin/teachers/new', label: 'Add Teacher' },
   { to: '/admin/assignments', label: 'Assign Teacher' },
+  { to: '/admin/classes?new=1', label: 'Create Class' },
+  { to: '/admin/sections?new=1', label: 'Create Section' },
 ]
 
 function SummaryCard({ label, value, note }) {

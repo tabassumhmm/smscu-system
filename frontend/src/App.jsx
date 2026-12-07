@@ -38,6 +38,8 @@ import AdminTeachersPage from './pages/admin/AdminTeachersPage'
 import AdminTeacherFormPage from './pages/admin/AdminTeacherFormPage'
 import AdminTeacherDetailPage from './pages/admin/AdminTeacherDetailPage'
 import AdminAssignmentsPage from './pages/admin/AdminAssignmentsPage'
+import AdminClassesPage from './pages/admin/AdminClassesPage'
+import AdminSectionsPage from './pages/admin/AdminSectionsPage'
 
 const ADMIN_ROLES = ['school_admin', 'super_admin']
 
@@ -94,8 +96,8 @@ export default function App() {
               <Route path="/admin/teachers/:code" element={<AdminTeacherDetailPage />} />
               <Route path="/admin/teachers/:code/edit" element={<AdminTeacherFormPage />} />
               <Route path="/admin/assignments" element={<AdminAssignmentsPage />} />
-              <Route path="/admin/classes" element={<PlaceholderPage title="Class Management" step="Step A5" />} />
-              <Route path="/admin/sections" element={<PlaceholderPage title="Section Management" step="Step A5" />} />
+              <Route path="/admin/classes" element={<AdminClassesPage />} />
+              <Route path="/admin/sections" element={<AdminSectionsPage />} />
               <Route path="/admin/enrollments" element={<PlaceholderPage title="Student Enrollments" step="Step A6" />} />
               <Route path="/admin/notices" element={<PlaceholderPage title="Notice Management" step="Step A7" />} />
               <Route path="/admin/notices/new" element={<PlaceholderPage title="Publish Notice" step="Step A7" />} />

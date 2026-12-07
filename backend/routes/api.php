@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AssignmentController as AdminAssignmentController;
+use App\Http\Controllers\Api\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
+use App\Http\Controllers\Api\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Api\Admin\SubjectController as AdminSubjectController;
 use App\Http\Controllers\Api\Admin\TeacherController as AdminTeacherController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
@@ -113,6 +116,18 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::post('assignments', [AdminAssignmentController::class, 'store'])->middleware('throttle:60,1');
     Route::put('assignments/{id}', [AdminAssignmentController::class, 'update'])->whereNumber('id');
     Route::delete('assignments/{id}', [AdminAssignmentController::class, 'destroy'])->whereNumber('id');
+
+    // Classes, sections and subjects (create and edit only: nothing is ever deleted)
+    Route::get('classes', [AdminClassController::class, 'index']);
+    Route::post('classes', [AdminClassController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('classes/{id}', [AdminClassController::class, 'update'])->whereNumber('id');
+
+    Route::get('sections', [AdminSectionController::class, 'index']);
+    Route::post('sections', [AdminSectionController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('sections/{id}', [AdminSectionController::class, 'update'])->whereNumber('id');
+
+    Route::post('subjects', [AdminSubjectController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('subjects/{id}', [AdminSubjectController::class, 'update'])->whereNumber('id');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });
