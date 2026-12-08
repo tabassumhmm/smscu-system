@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,22 +32,49 @@ class StudentFee extends Model
         return $this->hasMany(Payment::class);
     }
 
-    // Calculated, never stored: add up the payments
+    // ---------- Calculated, never stored ----------
+
+    // Only CONFIRMED payments count as paid. Pending, rejected and reversed never do.
+    public function paidPaisa(): int
+    {
+        return $this->payments
+            ->where('status', Payment::CONFIRMED)
+            ->sum(fn ($p) => Money::toPaisa($p->amount));
+    }
+
+    // Money submitted but not yet verified by the school
+    public function pendingPaisa(): int
+    {
+        return $this->payments
+            ->where('status', Payment::PENDING)
+            ->sum(fn ($p) => Money::toPaisa($p->amount));
+    }
+
     protected function paidAmount(): Attribute
     {
-        return Attribute::get(fn () => (float) $this->payments->sum('amount'));
+        return Attribute::get(fn () => Money::toFloat($this->paidPaisa()));
+    }
+
+    protected function pendingAmount(): Attribute
+    {
+        return Attribute::get(fn () => Money::toFloat($this->pendingPaisa()));
     }
 
     protected function outstandingAmount(): Attribute
     {
-        return Attribute::get(fn () => max(0, (float) $this->total_amount - $this->paid_amount));
+        return Attribute::get(fn () => Money::toFloat(
+            max(0, Money::toPaisa($this->total_amount) - $this->paidPaisa())
+        ));
     }
 
     protected function paymentStatus(): Attribute
     {
         return Attribute::get(function () {
-            if ($this->paid_amount <= 0) return 'unpaid';
-            if ($this->outstanding_amount > 0) return 'partial';
+            $paid        = $this->paidPaisa();
+            $outstanding = max(0, Money::toPaisa($this->total_amount) - $paid);
+
+            if ($paid <= 0) return 'unpaid';
+            if ($outstanding > 0) return 'partial';
             return 'paid';
         });
     }

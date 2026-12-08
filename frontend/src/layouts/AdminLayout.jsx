@@ -12,7 +12,7 @@ const links = [
   { to: '/admin/sections', label: 'Section Management' },
   { to: '/admin/assignments', label: 'Teacher Assignments' },
   { to: '/admin/enrollments', label: 'Student Enrollments' },
-  { to: '/admin/notices', label: 'Notice Management', soon: true },
+  { to: '/admin/notices', label: 'Notice Management' },
 ]
 
 export default function AdminLayout() {

@@ -6,7 +6,6 @@ import StudentLayout from './layouts/StudentLayout'
 import TeacherLayout from './layouts/TeacherLayout'
 import AdminLayout from './layouts/AdminLayout'
 import LoginPage from './pages/LoginPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 
 // Student Portal pages
 import DashboardPage from './pages/DashboardPage'
@@ -41,6 +40,8 @@ import AdminAssignmentsPage from './pages/admin/AdminAssignmentsPage'
 import AdminClassesPage from './pages/admin/AdminClassesPage'
 import AdminSectionsPage from './pages/admin/AdminSectionsPage'
 import AdminEnrollmentsPage from './pages/admin/AdminEnrollmentsPage'
+import AdminNoticesPage from './pages/admin/AdminNoticesPage'
+import AdminNoticeFormPage from './pages/admin/AdminNoticeFormPage'
 
 const ADMIN_ROLES = ['school_admin', 'super_admin']
 
@@ -100,8 +101,9 @@ export default function App() {
               <Route path="/admin/classes" element={<AdminClassesPage />} />
               <Route path="/admin/sections" element={<AdminSectionsPage />} />
               <Route path="/admin/enrollments" element={<AdminEnrollmentsPage />} />
-              <Route path="/admin/notices" element={<PlaceholderPage title="Notice Management" step="Step A7" />} />
-              <Route path="/admin/notices/new" element={<PlaceholderPage title="Publish Notice" step="Step A7" />} />
+              <Route path="/admin/notices" element={<AdminNoticesPage />} />
+              <Route path="/admin/notices/new" element={<AdminNoticeFormPage />} />
+              <Route path="/admin/notices/:id/edit" element={<AdminNoticeFormPage />} />
               <Route path="/admin/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
             </Route>
           </Route>

@@ -29,7 +29,14 @@ const ACTIONS = [
   { to: '/admin/assignments', label: 'Assign Teacher' },
   { to: '/admin/classes?new=1', label: 'Create Class' },
   { to: '/admin/sections?new=1', label: 'Create Section' },
+  { to: '/admin/notices/new', label: 'Publish Notice' },
 ]
+
+const NOTICE_STATUS = {
+  published: { label: 'Published', style: 'bg-green-100 text-green-800' },
+  scheduled: { label: 'Scheduled', style: 'bg-blue-100 text-blue-800' },
+  draft: { label: 'Draft', style: 'bg-gray-200 text-gray-700' },
+}
 
 function SummaryCard({ label, value, note }) {
   return (
@@ -199,30 +206,24 @@ export default function AdminDashboardPage() {
           )}
         </Panel>
 
-        <Panel title="Recent notices">
+        <Panel title="Recent notices" to="/admin/notices" linkText="View all">
           {recent_notices.length === 0 ? (
             <Empty>No notices yet.</Empty>
           ) : (
             <ul className="divide-y divide-gray-100">
-              {recent_notices.map((notice) => (
-                <li key={notice.id} className="py-2 text-sm">
-                  <p className="font-medium text-gray-900">{notice.title}</p>
-                  <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                    <span
-                      className={
-                        'rounded px-1.5 py-0.5 font-medium ' +
-                        (notice.status === 'published'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-200 text-gray-700')
-                      }
-                    >
-                      {notice.status === 'published' ? 'Published' : 'Draft'}
-                    </span>
-                    {notice.audience} &middot;{' '}
-                    {formatDate(notice.status === 'published' ? notice.published_on : notice.created_on)}
-                  </p>
-                </li>
-              ))}
+              {recent_notices.map((notice) => {
+                const badge = NOTICE_STATUS[notice.status] ?? NOTICE_STATUS.draft
+                return (
+                  <li key={notice.id} className="py-2 text-sm">
+                    <p className="font-medium text-gray-900">{notice.title}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                      <span className={'rounded px-1.5 py-0.5 font-medium ' + badge.style}>{badge.label}</span>
+                      {notice.audience} &middot;{' '}
+                      {formatDate(notice.status === 'draft' ? notice.created_on : notice.published_on)}
+                    </p>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Panel>

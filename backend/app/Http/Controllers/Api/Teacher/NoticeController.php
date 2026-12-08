@@ -18,7 +18,7 @@ class NoticeController extends Controller
         $access = new TeacherAccess($request->user());
 
         $notices = $this->visibleNotices($access)
-            ->with('schoolClass')
+            ->with(['schoolClass', 'section'])
             ->orderByDesc('published_at')
             ->get();
 
@@ -28,7 +28,8 @@ class NoticeController extends Controller
                     'id'              => $n->id,
                     'title'           => $n->title,
                     'body'            => $n->body,
-                    'audience'        => $n->schoolClass?->name ?? 'All students',
+                    'audience'        => $n->audienceLabel(),
+                    'is_targeted'     => $n->school_class_id !== null,
                     'published_on'    => $n->published_at?->toDateString(),
                     // True only when a real file exists on disk
                     'has_attachment'  => $n->attachment_path
@@ -61,15 +62,9 @@ class NoticeController extends Controller
         );
     }
 
-    // Published notices that are general, or for a class this teacher is assigned to
+    // Published, meant for teachers, and for a class or section this teacher is assigned to
     private function visibleNotices(TeacherAccess $access): Builder
     {
-        $assignments = $access->assignments();
-        $classIds    = $assignments->pluck('school_class_id')->unique()->all();
-        $sessionIds  = $assignments->pluck('academic_session_id')->unique()->all();
-
-        return Notice::published()
-            ->where(fn ($q) => $q->whereNull('school_class_id')->orWhereIn('school_class_id', $classIds))
-            ->where(fn ($q) => $q->whereNull('academic_session_id')->orWhereIn('academic_session_id', $sessionIds));
+        return Notice::published()->visibleToTeacher($access->assignments());
     }
 }

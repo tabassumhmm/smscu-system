@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\AssignmentController as AdminAssignmentContro
 use App\Http\Controllers\Api\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Api\Admin\NoticeController as AdminNoticeController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
 use App\Http\Controllers\Api\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
@@ -12,7 +13,7 @@ use App\Http\Controllers\Api\Admin\TeacherController as AdminTeacherController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
-use App\Http\Controllers\Api\Student\NoticeController;
+use App\Http\Controllers\Api\Student\PaymentController;
 use App\Http\Controllers\Api\Student\PasswordController;
 use App\Http\Controllers\Api\Student\PhotoController;
 use App\Http\Controllers\Api\Student\ProfileController;
@@ -58,6 +59,11 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
     Route::get('notices/{id}/attachment', [NoticeController::class, 'attachment'])->whereNumber('id');
 
     Route::get('fees', [FeeController::class, 'index']);
+
+    // Paying a fee: the options for the form, and submitting a payment (waits for verification)
+    Route::get('payment-options', [PaymentController::class, 'options']);
+    Route::post('fees/{id}/payments', [PaymentController::class, 'store'])
+        ->whereNumber('id')->middleware('throttle:10,1');
 });
 
 // ---------- Teacher APIs: valid token AND the teacher role ----------
@@ -136,6 +142,14 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::post('enrollments', [AdminEnrollmentController::class, 'store'])->middleware('throttle:60,1');
     Route::get('enrollments/{id}', [AdminEnrollmentController::class, 'show'])->whereNumber('id');
     Route::put('enrollments/{id}', [AdminEnrollmentController::class, 'update'])->whereNumber('id');
+
+    // School notices
+    Route::get('notices', [AdminNoticeController::class, 'index']);
+    Route::post('notices', [AdminNoticeController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('notices/{id}', [AdminNoticeController::class, 'show'])->whereNumber('id');
+    Route::put('notices/{id}', [AdminNoticeController::class, 'update'])->whereNumber('id');
+    Route::patch('notices/{id}/status', [AdminNoticeController::class, 'status'])->whereNumber('id');
+    Route::delete('notices/{id}', [AdminNoticeController::class, 'destroy'])->whereNumber('id');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
 });

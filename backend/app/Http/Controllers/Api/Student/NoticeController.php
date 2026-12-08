@@ -14,10 +14,10 @@ class NoticeController extends Controller
     {
         $enrollment = $this->currentEnrollment($request);
 
-        // Published AND (general OR for this student's class and session)
+        // Published, meant for students, and for this student's class and section
         $notices = Notice::published()
             ->visibleTo($enrollment)
-            ->with('schoolClass')
+            ->with(['schoolClass', 'section'])
             ->orderByDesc('published_at')
             ->get();
 
@@ -27,7 +27,8 @@ class NoticeController extends Controller
                     'id'              => $n->id,
                     'title'           => $n->title,
                     'body'            => $n->body,
-                    'audience'        => $n->schoolClass?->name ?? 'All students',
+                    'audience'        => $n->audienceLabel(),
+                    'is_targeted'     => $n->school_class_id !== null,
                     'published_on'    => $n->published_at?->toDateString(),
                     // True only when a real file exists on disk
                     'has_attachment'  => $n->attachment_path

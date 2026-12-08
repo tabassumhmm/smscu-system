@@ -68,8 +68,8 @@ class DashboardController extends Controller
             ->map(fn ($n) => [
                 'id'           => $n->id,
                 'title'        => $n->title,
-                'audience'     => $n->schoolClass?->name ?? 'All students',
-                'status'       => $n->is_published ? 'published' : 'draft',
+                'audience'     => $n->audienceLabel(),
+                'status'       => $n->publicationStatus(),
                 'published_on' => $n->published_at?->toDateString(),
                 'created_on'   => $n->created_at?->toDateString(),
             ])->values();

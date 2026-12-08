@@ -71,7 +71,7 @@ export default function NoticesPage({ base = '/student' }) {
         <div className="space-y-4">
           {data.notices.map((notice) => {
             const isOpen = expanded === notice.id
-            const isGeneral = notice.audience === 'All students'
+            const isGeneral = !notice.is_targeted
 
             return (
               <article
