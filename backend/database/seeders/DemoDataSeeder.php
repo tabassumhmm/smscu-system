@@ -335,7 +335,9 @@ class DemoDataSeeder extends Seeder
                         'amount'         => $amount,
                         'paid_on'        => $paidOn,
                         'method'         => $method,
+                        'source'         => $method === 'cash' ? 'cash' : 'manual',
                         'reference_no'   => $reference,
+                        'status'         => 'confirmed',
                         'is_sample'      => true,
                     ]);
                 }

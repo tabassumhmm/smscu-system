@@ -8,17 +8,24 @@ use Illuminate\Database\Eloquent\Model;
 
 class StudentFee extends Model
 {
+    public const ACTIVE    = 'active';
+    public const CANCELLED = 'cancelled';
+    public const WAIVED    = 'waived';
+
     protected $fillable = [
-        'student_id', 'academic_session_id', 'fee_category',
-        'total_amount', 'due_date', 'is_sample',
+        'student_id', 'academic_session_id', 'fee_category', 'total_amount', 'due_date',
+        'status', 'allows_partial', 'billing_period',
+        'cancel_reason', 'cancelled_by', 'cancelled_at', 'is_sample',
     ];
 
     protected function casts(): array
     {
         return [
-            'total_amount' => 'decimal:2',
-            'due_date'     => 'date',
-            'is_sample'    => 'boolean',
+            'total_amount'   => 'decimal:2',
+            'due_date'       => 'date',
+            'allows_partial' => 'boolean',
+            'cancelled_at'   => 'datetime',
+            'is_sample'      => 'boolean',
         ];
     }
 

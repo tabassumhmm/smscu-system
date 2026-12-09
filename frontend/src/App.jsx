@@ -17,6 +17,7 @@ import PrintResultPage from './pages/PrintResultPage'
 import RoutinePage from './pages/RoutinePage'
 import NoticesPage from './pages/NoticesPage'
 import FeesPage from './pages/FeesPage'
+import PayFeePage from './pages/PayFeePage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 
 // Teacher Portal pages
@@ -66,6 +67,7 @@ export default function App() {
               <Route path="/routine" element={<RoutinePage />} />
               <Route path="/notices" element={<NoticesPage />} />
               <Route path="/fees" element={<FeesPage />} />
+              <Route path="/fees/:id/pay" element={<PayFeePage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
             </Route>
           </Route>

@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../api/client'
 
-// 1500 -> "৳ 1,500"
-const money = (value) =>
-  '৳ ' + Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })
+// 1500 -> "৳ 1,500"  and  300.5 -> "৳ 300.50"
+const money = (value) => {
+  const n = Number(value)
+  return (
+    '৳ ' +
+    n.toLocaleString('en-US', {
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+      maximumFractionDigits: 2,
+    })
+  )
+}
 
 function formatDate(iso) {
   if (!iso) return '-'
@@ -15,8 +24,6 @@ function formatDate(iso) {
   })
 }
 
-const methodLabels = { cash: 'Cash', bank: 'Bank', bKash: 'bKash' }
-
 const statusLabels = { paid: 'Paid', partial: 'Partial', unpaid: 'Unpaid', none: 'No fees' }
 const statusStyles = {
   paid: 'bg-green-100 text-green-800',
@@ -25,11 +32,20 @@ const statusStyles = {
   none: 'bg-gray-100 text-gray-600',
 }
 
-function StatCard({ label, children }) {
+// Payment statuses, in words a student understands
+const paymentStatus = {
+  pending: { label: 'Pending verification', style: 'bg-amber-100 text-amber-800' },
+  confirmed: { label: 'Confirmed', style: 'bg-green-100 text-green-800' },
+  rejected: { label: 'Rejected', style: 'bg-red-100 text-red-800' },
+  reversed: { label: 'Reversed', style: 'bg-gray-200 text-gray-700' },
+}
+
+function StatCard({ label, children, note }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
       <div className="mt-1 text-2xl font-semibold text-forest-700">{children}</div>
+      {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
     </div>
   )
 }
@@ -39,8 +55,17 @@ function Th({ children }) {
 }
 
 export default function FeesPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState(location.state?.notice ?? '')
+
+  // A message passed from the payment page is shown once, then removed from the history
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null })
+  }, [])
 
   useEffect(() => {
     api
@@ -58,17 +83,26 @@ export default function FeesPage() {
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-forest-700">Fee Status</h1>
 
-      {includes_sample_data && (
-        <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <strong>Demonstration data.</strong> These fees and payments were created for the
-          project demonstration. They are not real financial records.
+      {notice && (
+        <div role="status" className="rounded border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800">
+          {notice}
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {includes_sample_data && (
+        <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <strong>Demonstration data.</strong> The fees and the payments marked &quot;Sample&quot;
+          were created for the project demonstration. They are not real financial records.
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard label="Total fees">{money(summary.total_amount)}</StatCard>
-        <StatCard label="Paid">{money(summary.paid_amount)}</StatCard>
+        <StatCard label="Paid" note="Verified payments only">{money(summary.paid_amount)}</StatCard>
         <StatCard label="Outstanding">{money(summary.outstanding_amount)}</StatCard>
+        <StatCard label="Pending verification" note="Not counted as paid yet">
+          {money(summary.pending_amount)}
+        </StatCard>
         <StatCard label="Overall status">
           <span className={'rounded px-2 py-0.5 text-base font-medium ' + statusStyles[summary.status]}>
             {statusLabels[summary.status]}
@@ -77,8 +111,9 @@ export default function FeesPage() {
       </div>
 
       <p className="-mt-3 text-xs text-gray-500">
-        Online payment is not available yet. Please pay at the school office. Paid and
-        outstanding amounts are calculated from the payments recorded by the school.
+        There is no online payment gateway. To pay, pay the school directly (for example by mobile
+        banking, a bank deposit or at the school office), then use <strong>Pay now</strong> to submit
+        the transaction number. A payment counts as paid only after the school verifies it.
       </p>
 
       {/* Fee table */}
@@ -98,8 +133,10 @@ export default function FeesPage() {
                   <Th>Due date</Th>
                   <Th>Total</Th>
                   <Th>Paid</Th>
+                  <Th>Pending</Th>
                   <Th>Outstanding</Th>
                   <Th>Status</Th>
+                  <Th>Action</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -109,6 +146,9 @@ export default function FeesPage() {
                     <td className="whitespace-nowrap px-5 py-2">{formatDate(fee.due_date)}</td>
                     <td className="whitespace-nowrap px-5 py-2">{money(fee.total_amount)}</td>
                     <td className="whitespace-nowrap px-5 py-2">{money(fee.paid_amount)}</td>
+                    <td className="whitespace-nowrap px-5 py-2">
+                      {fee.pending_amount > 0 ? money(fee.pending_amount) : <span className="text-gray-400">-</span>}
+                    </td>
                     <td className="whitespace-nowrap px-5 py-2">{money(fee.outstanding_amount)}</td>
                     <td className="whitespace-nowrap px-5 py-2">
                       <span className={'rounded px-2 py-0.5 text-xs font-medium ' + statusStyles[fee.status]}>
@@ -118,6 +158,20 @@ export default function FeesPage() {
                         <span className="ml-2 rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
                           Overdue
                         </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-2">
+                      {fee.can_pay ? (
+                        <Link
+                          to={'/fees/' + fee.id + '/pay'}
+                          className="rounded bg-forest-700 px-3 py-1 text-xs font-medium text-white hover:bg-forest-800"
+                        >
+                          Pay now
+                        </Link>
+                      ) : fee.pending_amount > 0 ? (
+                        <span className="text-xs text-amber-800">Awaiting verification</span>
+                      ) : (
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
                   </tr>
@@ -132,7 +186,7 @@ export default function FeesPage() {
       <section className="rounded-lg border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-200 px-5 py-3">
           <h2 className="font-semibold text-forest-700">Payment history</h2>
-          <p className="mt-0.5 text-xs text-gray-500">Newest first</p>
+          <p className="mt-0.5 text-xs text-gray-500">Newest first. Only confirmed payments reduce what you owe.</p>
         </div>
 
         {payments.length === 0 ? (
@@ -146,19 +200,38 @@ export default function FeesPage() {
                   <Th>Fee</Th>
                   <Th>Amount</Th>
                   <Th>Method</Th>
-                  <Th>Reference</Th>
+                  <Th>Transaction / reference</Th>
+                  <Th>Status</Th>
+                  <Th>Receipt</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {payments.map((payment, index) => (
-                  <tr key={index}>
-                    <td className="whitespace-nowrap px-5 py-2">{formatDate(payment.paid_on)}</td>
-                    <td className="px-5 py-2">{payment.fee_category}</td>
-                    <td className="whitespace-nowrap px-5 py-2">{money(payment.amount)}</td>
-                    <td className="px-5 py-2">{methodLabels[payment.method] ?? payment.method ?? '-'}</td>
-                    <td className="px-5 py-2 text-gray-600">{payment.reference_no || '-'}</td>
-                  </tr>
-                ))}
+                {payments.map((payment) => {
+                  const status = paymentStatus[payment.status] ?? paymentStatus.pending
+                  return (
+                    <tr key={payment.id}>
+                      <td className="whitespace-nowrap px-5 py-2">{formatDate(payment.paid_on)}</td>
+                      <td className="px-5 py-2">{payment.fee_category}</td>
+                      <td className="whitespace-nowrap px-5 py-2">{money(payment.amount)}</td>
+                      <td className="px-5 py-2">{payment.method_label ?? payment.method ?? '-'}</td>
+                      <td className="px-5 py-2">
+                        <span className="text-gray-700">{payment.reference_no || '-'}</span>
+                        {payment.is_sample && (
+                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Sample</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-2">
+                        <span className={'whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ' + status.style}>
+                          {status.label}
+                        </span>
+                        {payment.status === 'rejected' && payment.rejection_reason && (
+                          <p className="mt-1 max-w-xs text-xs text-red-700">Reason: {payment.rejection_reason}</p>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-2 text-gray-600">{payment.receipt_no || '-'}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
