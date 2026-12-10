@@ -24,17 +24,17 @@ class NoticeController extends Controller
         return response()->json([
             'data' => [
                 'notices' => $notices->map(fn ($n) => [
-                    'id'              => $n->id,
-                    'title'           => $n->title,
-                    'body'            => $n->body,
-                    'audience'        => $n->audienceLabel(),
-                    'is_targeted'     => $n->school_class_id !== null,
-                    'published_on'    => $n->published_at?->toDateString(),
+                    'id' => $n->id,
+                    'title' => $n->title,
+                    'body' => $n->body,
+                    'audience' => $n->audienceLabel(),
+                    'is_targeted' => $n->school_class_id !== null,
+                    'published_on' => $n->published_at?->toDateString(),
                     // True only when a real file exists on disk
-                    'has_attachment'  => $n->attachment_path
+                    'has_attachment' => $n->attachment_path
                         && Storage::disk('local')->exists($n->attachment_path),
                     'attachment_name' => $n->attachment_name,
-                    'is_sample'       => $n->is_sample,
+                    'is_sample' => $n->is_sample,
                 ])->values(),
                 'includes_sample_data' => $notices->contains('is_sample', true),
             ],

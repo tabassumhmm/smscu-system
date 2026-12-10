@@ -12,7 +12,7 @@ class AcademicSession extends Model
     {
         return [
             'start_date' => 'date',
-            'end_date'   => 'date',
+            'end_date' => 'date',
             'is_current' => 'boolean',
         ];
     }

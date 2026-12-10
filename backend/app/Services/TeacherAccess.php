@@ -37,7 +37,7 @@ class TeacherAccess
     public function enrollments(): Builder
     {
         $sections = $this->assignments()->unique(
-            fn ($a) => $a->academic_session_id . '-' . $a->school_class_id . '-' . $a->section_id
+            fn ($a) => $a->academic_session_id.'-'.$a->school_class_id.'-'.$a->section_id
         );
 
         $query = StudentEnrollment::query()->where('status', 'active');
@@ -50,8 +50,8 @@ class TeacherAccess
             foreach ($sections as $a) {
                 $outer->orWhere(function (Builder $q) use ($a) {
                     $q->where('academic_session_id', $a->academic_session_id)
-                      ->where('school_class_id', $a->school_class_id)
-                      ->where('section_id', $a->section_id);
+                        ->where('school_class_id', $a->school_class_id)
+                        ->where('section_id', $a->section_id);
                 });
             }
         });
@@ -79,7 +79,7 @@ class TeacherAccess
     {
         return $this->assignments()
             ->filter(fn ($a) => $a->academicSession->is_current)
-            ->unique(fn ($a) => $a->school_class_id . '-' . $a->section_id)
+            ->unique(fn ($a) => $a->school_class_id.'-'.$a->section_id)
             ->values();
     }
 

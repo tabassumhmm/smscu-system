@@ -14,22 +14,22 @@ class DashboardController extends Controller
     public function index(Request $request): JsonResponse
     {
         // Everything starts from the authenticated user, never from the request
-        $access      = new TeacherAccess($request->user());
-        $teacher     = $access->teacher;
+        $access = new TeacherAccess($request->user());
+        $teacher = $access->teacher;
         $assignments = $access->assignments();
 
         // One row per class + section, with the subjects the teacher teaches there
         $classes = $assignments
             ->sortBy(fn ($a) => sprintf('%03d-%s', $a->schoolClass->display_order, $a->section->name))
-            ->groupBy(fn ($a) => $a->academic_session_id . '-' . $a->school_class_id . '-' . $a->section_id)
+            ->groupBy(fn ($a) => $a->academic_session_id.'-'.$a->school_class_id.'-'.$a->section_id)
             ->map(function ($group) use ($access) {
                 $first = $group->first();
 
                 return [
-                    'class'         => $first->schoolClass->name,
-                    'section'       => $first->section->name,
-                    'session'       => $first->academicSession->name,
-                    'subjects'      => $group->pluck('subject.name')->values(),
+                    'class' => $first->schoolClass->name,
+                    'section' => $first->section->name,
+                    'session' => $first->academicSession->name,
+                    'subjects' => $group->pluck('subject.name')->values(),
                     'student_count' => $access->sectionStudentCount(
                         $first->academic_session_id, $first->school_class_id, $first->section_id
                     ),
@@ -40,7 +40,7 @@ class DashboardController extends Controller
         $subjectNames = $assignments->pluck('subject.name')->unique()->sort()->values();
 
         // Today's classes, linked to this teacher by relationship (teacher_id)
-        $now   = now();
+        $now = now();
         $today = strtolower($now->englishDayOfWeek);
 
         $periods = ClassRoutine::with(['subject', 'schoolClass', 'section'])
@@ -49,11 +49,11 @@ class DashboardController extends Controller
             ->orderBy('start_time')
             ->get()
             ->map(fn ($r) => [
-                'start_time'  => substr($r->start_time, 0, 5),
-                'end_time'    => substr($r->end_time, 0, 5),
-                'subject'     => $r->subject->name,
-                'class'       => $r->schoolClass->name,
-                'section'     => $r->section->name,
+                'start_time' => substr($r->start_time, 0, 5),
+                'end_time' => substr($r->end_time, 0, 5),
+                'subject' => $r->subject->name,
+                'class' => $r->schoolClass->name,
+                'section' => $r->section->name,
                 'room_number' => $r->room_number,
             ])->values();
 
@@ -68,26 +68,26 @@ class DashboardController extends Controller
         return response()->json([
             'data' => [
                 'teacher' => [
-                    'name'         => $request->user()->name,
+                    'name' => $request->user()->name,
                     'teacher_code' => $teacher->teacher_code,
-                    'designation'  => $teacher->designation,
-                    'department'   => $teacher->department,
+                    'designation' => $teacher->designation,
+                    'department' => $teacher->department,
                 ],
                 'summary' => [
-                    'class_count'   => $classes->count(),
-                    'subjects'      => $subjectNames,
+                    'class_count' => $classes->count(),
+                    'subjects' => $subjectNames,
                     'student_count' => $access->studentCount(),
                 ],
                 'classes' => $classes,
-                'today'   => [
-                    'day'     => $today,
-                    'date'    => $now->toDateString(),
+                'today' => [
+                    'day' => $today,
+                    'date' => $now->toDateString(),
                     'periods' => $periods,
                 ],
                 'notices' => $notices->map(fn ($n) => [
-                    'id'           => $n->id,
-                    'title'        => $n->title,
-                    'audience'     => $n->audienceLabel(),
+                    'id' => $n->id,
+                    'title' => $n->title,
+                    'audience' => $n->audienceLabel(),
                     'published_on' => $n->published_at?->toDateString(),
                 ])->values(),
                 'includes_sample_data' => $notices->contains('is_sample', true),

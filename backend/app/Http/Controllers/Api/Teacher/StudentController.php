@@ -13,7 +13,7 @@ class StudentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'q'          => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
             'section_id' => ['nullable', 'integer'],
         ]);
 
@@ -32,7 +32,7 @@ class StudentController extends Controller
         // Search by name (English or Bangla) or Student ID.
         // Escape % and _ so that typing them does not match everything.
         if (! empty($data['q'])) {
-            $like = '%' . addcslashes($data['q'], '%_\\') . '%';
+            $like = '%'.addcslashes($data['q'], '%_\\').'%';
 
             $query->whereHas('student', fn ($s) => $s->where(fn ($w) => $w
                 ->where('full_name', 'like', $like)
@@ -74,19 +74,19 @@ class StudentController extends Controller
         $s = $e->student;
 
         return [
-            'student_code'   => $s->student_code,
-            'full_name'      => $s->full_name,
-            'full_name_bn'   => $s->full_name_bn,
-            'photo_url'      => $s->photo_path ? '/storage/' . $s->photo_path : null,
-            'gender'         => $s->gender,
-            'blood_group'    => $s->blood_group,
+            'student_code' => $s->student_code,
+            'full_name' => $s->full_name,
+            'full_name_bn' => $s->full_name_bn,
+            'photo_url' => $s->photo_path ? '/storage/'.$s->photo_path : null,
+            'gender' => $s->gender,
+            'blood_group' => $s->blood_group,
             'guardian_phone' => $s->guardian_phone,
-            'class'          => $e->schoolClass->name,
-            'section'        => $e->section->name,
-            'session'        => $e->academicSession->name,
-            'roll_number'    => $e->roll_number,
-            'shift'          => $e->shift,
-            'group'          => $e->group,
+            'class' => $e->schoolClass->name,
+            'section' => $e->section->name,
+            'session' => $e->academicSession->name,
+            'roll_number' => $e->roll_number,
+            'shift' => $e->shift,
+            'group' => $e->group,
         ];
     }
 }

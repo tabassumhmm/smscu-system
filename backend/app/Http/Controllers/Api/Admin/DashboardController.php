@@ -18,7 +18,7 @@ class DashboardController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $today   = today();
+        $today = today();
         $session = AcademicSession::where('is_current', true)->first();
 
         // Today's attendance, counted by status
@@ -28,8 +28,8 @@ class DashboardController extends Controller
             ->pluck('total', 'status');
 
         $present = (int) $byStatus->get('present', 0);
-        $absent  = (int) $byStatus->get('absent', 0);
-        $late    = (int) $byStatus->get('late', 0);
+        $absent = (int) $byStatus->get('absent', 0);
+        $late = (int) $byStatus->get('late', 0);
 
         // How many active students should have attendance today
         $expected = StudentEnrollment::where('status', 'active')
@@ -42,11 +42,11 @@ class DashboardController extends Controller
             ->limit(5)->get()
             ->map(fn ($s) => [
                 'student_code' => $s->student_code,
-                'full_name'    => $s->full_name,
-                'photo_url'    => $s->photo_path ? '/storage/' . $s->photo_path : null,
-                'class'        => $s->currentEnrollment?->schoolClass?->name,
-                'section'      => $s->currentEnrollment?->section?->name,
-                'registered'   => $s->created_at?->toDateString(),
+                'full_name' => $s->full_name,
+                'photo_url' => $s->photo_path ? '/storage/'.$s->photo_path : null,
+                'class' => $s->currentEnrollment?->schoolClass?->name,
+                'section' => $s->currentEnrollment?->section?->name,
+                'registered' => $s->created_at?->toDateString(),
             ])->values();
 
         $recentTeachers = Teacher::with('user')
@@ -54,11 +54,11 @@ class DashboardController extends Controller
             ->limit(5)->get()
             ->map(fn ($t) => [
                 'teacher_code' => $t->teacher_code,
-                'name'         => $t->user->name,
-                'photo_url'    => $t->photo_path ? '/storage/' . $t->photo_path : null,
-                'designation'  => $t->designation,
-                'department'   => $t->department,
-                'added'        => $t->created_at?->toDateString(),
+                'name' => $t->user->name,
+                'photo_url' => $t->photo_path ? '/storage/'.$t->photo_path : null,
+                'designation' => $t->designation,
+                'department' => $t->department,
+                'added' => $t->created_at?->toDateString(),
             ])->values();
 
         // Admins see drafts too, so the status is part of the answer
@@ -66,40 +66,40 @@ class DashboardController extends Controller
             ->orderByDesc('created_at')->orderByDesc('id')
             ->limit(5)->get()
             ->map(fn ($n) => [
-                'id'           => $n->id,
-                'title'        => $n->title,
-                'audience'     => $n->audienceLabel(),
-                'status'       => $n->publicationStatus(),
+                'id' => $n->id,
+                'title' => $n->title,
+                'audience' => $n->audienceLabel(),
+                'status' => $n->publicationStatus(),
                 'published_on' => $n->published_at?->toDateString(),
-                'created_on'   => $n->created_at?->toDateString(),
+                'created_on' => $n->created_at?->toDateString(),
             ])->values();
 
         return response()->json([
             'data' => [
                 'admin' => [
-                    'name'     => $request->user()->name,
+                    'name' => $request->user()->name,
                     'login_id' => $request->user()->login_id,
                 ],
                 'summary' => [
-                    'students'        => Student::count(),
-                    'teachers'        => Teacher::count(),
-                    'classes'         => SchoolClass::count(),
-                    'sections'        => Section::count(),
+                    'students' => Student::count(),
+                    'teachers' => Teacher::count(),
+                    'classes' => SchoolClass::count(),
+                    'sections' => Section::count(),
                     // A student is active when the login account is active
                     'active_students' => Student::whereHas('user', fn ($q) => $q->where('is_active', true))->count(),
                 ],
                 'attendance_today' => [
-                    'date'         => $today->toDateString(),
-                    'is_weekend'   => $today->isFriday() || $today->isSaturday(),
-                    'expected'     => $expected,
-                    'present'      => $present,
-                    'absent'       => $absent,
-                    'late'         => $late,
+                    'date' => $today->toDateString(),
+                    'is_weekend' => $today->isFriday() || $today->isSaturday(),
+                    'expected' => $expected,
+                    'present' => $present,
+                    'absent' => $absent,
+                    'late' => $late,
                     'not_recorded' => max(0, $expected - ($present + $absent + $late)),
                 ],
                 'recent_students' => $recentStudents,
                 'recent_teachers' => $recentTeachers,
-                'recent_notices'  => $recentNotices,
+                'recent_notices' => $recentNotices,
             ],
         ]);
     }

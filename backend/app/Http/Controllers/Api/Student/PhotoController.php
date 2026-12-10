@@ -19,10 +19,10 @@ class PhotoController extends Controller
                 'dimensions:min_width=150,min_height=150,max_width=5000,max_height=5000',
             ],
         ], [
-            'photo.required'   => 'Please choose a photo to upload.',
-            'photo.uploaded'   => 'The photo could not be uploaded. Please choose a file smaller than 2 MB.',
-            'photo.mimes'      => 'The photo must be a JPG or PNG image.',
-            'photo.max'        => 'The photo must not be larger than 2 MB.',
+            'photo.required' => 'Please choose a photo to upload.',
+            'photo.uploaded' => 'The photo could not be uploaded. Please choose a file smaller than 2 MB.',
+            'photo.mimes' => 'The photo must be a JPG or PNG image.',
+            'photo.max' => 'The photo must not be larger than 2 MB.',
             'photo.dimensions' => 'The photo must be at least 150 x 150 pixels and no larger than 5000 x 5000 pixels.',
         ]);
 
@@ -42,7 +42,7 @@ class PhotoController extends Controller
 
         return response()->json([
             'message' => 'Your photograph was updated.',
-            'data'    => ['photo_url' => '/storage/' . $newPath],
+            'data' => ['photo_url' => '/storage/'.$newPath],
         ]);
     }
 }

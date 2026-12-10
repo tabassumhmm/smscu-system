@@ -21,11 +21,11 @@ class AssignmentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'teacher_code'        => ['nullable', 'string', 'max:50'],
-            'school_class_id'     => ['nullable', 'integer'],
-            'section_id'          => ['nullable', 'integer'],
+            'teacher_code' => ['nullable', 'string', 'max:50'],
+            'school_class_id' => ['nullable', 'integer'],
+            'section_id' => ['nullable', 'integer'],
             'academic_session_id' => ['nullable', 'integer'],
-            'page'                => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $query = TeacherAssignment::query()->with([
@@ -43,7 +43,7 @@ class AssignmentController extends Controller
         }
 
         // Newest first, so an assignment you just made is at the top
-        $page   = $query->orderByDesc('id')->paginate(self::PER_PAGE);
+        $page = $query->orderByDesc('id')->paginate(self::PER_PAGE);
         $counts = $this->studentCounts($page->getCollection());
 
         return response()->json(['data' => [
@@ -51,9 +51,9 @@ class AssignmentController extends Controller
                 ->map(fn ($a) => $this->payload($a, $counts))->values(),
             'meta' => [
                 'current_page' => $page->currentPage(),
-                'last_page'    => $page->lastPage(),
-                'total'        => $page->total(),
-                'per_page'     => $page->perPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+                'per_page' => $page->perPage(),
             ],
         ]]);
     }
@@ -79,16 +79,16 @@ class AssignmentController extends Controller
         );
 
         $assignment = TeacherAssignment::create([
-            'teacher_id'          => $teacher->id,
+            'teacher_id' => $teacher->id,
             'academic_session_id' => $data['academic_session_id'],
-            'school_class_id'     => $data['school_class_id'],
-            'section_id'          => $data['section_id'],
-            'subject_id'          => $data['subject_id'],
+            'school_class_id' => $data['school_class_id'],
+            'section_id' => $data['section_id'],
+            'subject_id' => $data['subject_id'],
         ]);
 
         return response()->json([
             'message' => 'Assignment created. The teacher can see this class in the Teacher Portal now.',
-            'data'    => $this->single($assignment->id),
+            'data' => $this->single($assignment->id),
         ], 201);
     }
 
@@ -114,15 +114,15 @@ class AssignmentController extends Controller
         );
 
         $assignment->update([
-            'teacher_id'      => $teacher->id,
+            'teacher_id' => $teacher->id,
             'school_class_id' => $data['school_class_id'],
-            'section_id'      => $data['section_id'],
-            'subject_id'      => $data['subject_id'],
+            'section_id' => $data['section_id'],
+            'subject_id' => $data['subject_id'],
         ]);
 
         return response()->json([
             'message' => 'Assignment updated. The change is visible in the Teacher Portal now.',
-            'data'    => $this->single($assignment->id),
+            'data' => $this->single($assignment->id),
         ]);
     }
 
@@ -145,7 +145,7 @@ class AssignmentController extends Controller
         $classId = $request->input('school_class_id');
 
         return [
-            'teacher_code'    => ['required', 'string', 'exists:teachers,teacher_code'],
+            'teacher_code' => ['required', 'string', 'exists:teachers,teacher_code'],
             'school_class_id' => ['required', 'integer', 'exists:school_classes,id'],
 
             // The section AND the subject must both belong to the chosen class
@@ -163,9 +163,9 @@ class AssignmentController extends Controller
     private function messages(): array
     {
         return [
-            'teacher_code.exists'        => 'Please choose a teacher from the list.',
-            'section_id.exists'          => 'This section does not belong to the selected class.',
-            'subject_id.exists'          => 'This subject does not belong to the selected class.',
+            'teacher_code.exists' => 'Please choose a teacher from the list.',
+            'section_id.exists' => 'This section does not belong to the selected class.',
+            'subject_id.exists' => 'This subject does not belong to the selected class.',
             'academic_session_id.exists' => 'Assignments can only be made in the current academic session.',
         ];
     }
@@ -196,8 +196,8 @@ class AssignmentController extends Controller
         throw ValidationException::withMessages([
             'subject_id' => $existing->teacher_id === $teacher->id
                 ? 'This teacher already teaches this subject in this section.'
-                : 'This subject is already assigned to ' . $existing->teacher->user->name
-                    . ' in this section. Remove that assignment first, or choose a different subject.',
+                : 'This subject is already assigned to '.$existing->teacher->user->name
+                    .' in this section. Remove that assignment first, or choose a different subject.',
         ]);
     }
 
@@ -225,25 +225,25 @@ class AssignmentController extends Controller
             ->groupBy('academic_session_id', 'section_id')
             ->get()
             ->mapWithKeys(fn ($r) => [
-                $r->academic_session_id . '-' . $r->section_id => (int) $r->total,
+                $r->academic_session_id.'-'.$r->section_id => (int) $r->total,
             ]);
     }
 
     private function payload(TeacherAssignment $a, Collection $counts): array
     {
         return [
-            'id'                  => $a->id,
-            'teacher_code'        => $a->teacher->teacher_code,
-            'teacher_name'        => $a->teacher->user->name,
+            'id' => $a->id,
+            'teacher_code' => $a->teacher->teacher_code,
+            'teacher_name' => $a->teacher->user->name,
             'academic_session_id' => $a->academic_session_id,
-            'session'             => $a->academicSession->name,
-            'school_class_id'     => $a->school_class_id,
-            'class'               => $a->schoolClass->name,
-            'section_id'          => $a->section_id,
-            'section'             => $a->section->name,
-            'subject_id'          => $a->subject_id,
-            'subject'             => $a->subject->name,
-            'student_count'       => $counts->get($a->academic_session_id . '-' . $a->section_id, 0),
+            'session' => $a->academicSession->name,
+            'school_class_id' => $a->school_class_id,
+            'class' => $a->schoolClass->name,
+            'section_id' => $a->section_id,
+            'section' => $a->section->name,
+            'subject_id' => $a->subject_id,
+            'subject' => $a->subject->name,
+            'student_count' => $counts->get($a->academic_session_id.'-'.$a->section_id, 0),
         ];
     }
 }

@@ -15,7 +15,7 @@ class SectionController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate(['school_class_id' => ['nullable', 'integer']]);
-        $counts  = SectionCounts::forCurrentSession();
+        $counts = SectionCounts::forCurrentSession();
 
         $sections = Section::with('schoolClass')
             ->when(! empty($filters['school_class_id']), fn ($q) => $q->where('school_class_id', $filters['school_class_id']))
@@ -25,7 +25,7 @@ class SectionController extends Controller
             ->values();
 
         return response()->json(['data' => [
-            'session'  => SectionCounts::currentSession()?->name,
+            'session' => SectionCounts::currentSession()?->name,
             'sections' => $sections,
         ]]);
     }
@@ -34,14 +34,14 @@ class SectionController extends Controller
     {
         $data = $request->validate([
             'school_class_id' => ['required', 'integer', 'exists:school_classes,id'],
-            'name'            => $this->nameRules($request->input('school_class_id'), null),
+            'name' => $this->nameRules($request->input('school_class_id'), null),
         ], $this->messages());
 
         $section = Section::create($data);
 
         return response()->json([
             'message' => 'Section created. It is now available in the student and assignment forms.',
-            'data'    => $this->payload($section->load('schoolClass'), SectionCounts::forCurrentSession()),
+            'data' => $this->payload($section->load('schoolClass'), SectionCounts::forCurrentSession()),
         ], 201);
     }
 
@@ -59,7 +59,7 @@ class SectionController extends Controller
 
         return response()->json([
             'message' => 'Section updated successfully.',
-            'data'    => $this->payload($section->fresh('schoolClass'), SectionCounts::forCurrentSession()),
+            'data' => $this->payload($section->fresh('schoolClass'), SectionCounts::forCurrentSession()),
         ]);
     }
 
@@ -77,19 +77,19 @@ class SectionController extends Controller
     {
         return [
             'name.unique' => 'This class already has a section with this name.',
-            'name.regex'  => 'The section name may contain letters, numbers, spaces, dots, hyphens and underscores.',
-            'name.max'    => 'The section name may not be longer than 20 characters.',
+            'name.regex' => 'The section name may contain letters, numbers, spaces, dots, hyphens and underscores.',
+            'name.max' => 'The section name may not be longer than 20 characters.',
         ];
     }
 
     private function payload(Section $s, Collection $counts): array
     {
         return [
-            'id'              => $s->id,
+            'id' => $s->id,
             'school_class_id' => $s->school_class_id,
-            'class'           => $s->schoolClass->name,
-            'name'            => $s->name,
-            'student_count'   => $counts->get($s->id, 0),
+            'class' => $s->schoolClass->name,
+            'name' => $s->name,
+            'student_count' => $counts->get($s->id, 0),
         ];
     }
 }

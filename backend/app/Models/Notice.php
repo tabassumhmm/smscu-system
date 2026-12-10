@@ -20,7 +20,7 @@ class Notice extends Model
         return [
             'is_published' => 'boolean',
             'published_at' => 'datetime',
-            'is_sample'    => 'boolean',
+            'is_sample' => 'boolean',
         ];
     }
 
@@ -45,7 +45,7 @@ class Notice extends Model
     // they are assigned to
     public function scopeVisibleToTeacher($query, Collection $assignments)
     {
-        $classIds   = $assignments->pluck('school_class_id')->unique()->values()->all();
+        $classIds = $assignments->pluck('school_class_id')->unique()->values()->all();
         $sectionIds = $assignments->pluck('section_id')->unique()->values()->all();
         $sessionIds = $assignments->pluck('academic_session_id')->unique()->values()->all();
 
@@ -85,19 +85,19 @@ class Notice extends Model
     public function audienceLabel(): string
     {
         if ($this->school_class_id) {
-            $where = $this->schoolClass?->name . ($this->section_id ? ', Section ' . $this->section?->name : '');
+            $where = $this->schoolClass?->name.($this->section_id ? ', Section '.$this->section?->name : '');
 
             return match ($this->audience) {
-                'students' => $where . ' · Students',
-                'teachers' => $where . ' · Teachers',
-                default    => $where,
+                'students' => $where.' · Students',
+                'teachers' => $where.' · Teachers',
+                default => $where,
             };
         }
 
         return match ($this->audience) {
             'students' => 'All students',
             'teachers' => 'All teachers',
-            default    => 'Everyone',
+            default => 'Everyone',
         };
     }
 }

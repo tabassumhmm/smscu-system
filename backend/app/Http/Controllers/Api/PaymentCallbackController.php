@@ -44,10 +44,10 @@ class PaymentCallbackController extends Controller
 
     private function process(string $source, Request $request, GatewayPaymentService $gateway): ?string
     {
-        $tranId  = $this->clean($request->input('tran_id'));
-        $valId   = $this->clean($request->input('val_id'));
+        $tranId = $this->clean($request->input('tran_id'));
+        $valId = $this->clean($request->input('val_id'));
         $payload = Arr::only($request->all(), self::FIELDS);
-        $status  = strtoupper((string) $request->input('status'));
+        $status = strtoupper((string) $request->input('status'));
 
         try {
             if ($source === 'fail') {
@@ -62,7 +62,7 @@ class PaymentCallbackController extends Controller
                 $gateway->finalize($source, $tranId, $valId, $payload, $request->ip());
             }
         } catch (Throwable $e) {
-            Log::error('Payment callback (' . $source . ') failed for ' . ($tranId ?? 'unknown') . ': ' . get_class($e));
+            Log::error('Payment callback ('.$source.') failed for '.($tranId ?? 'unknown').': '.get_class($e));
         }
 
         return $tranId;
@@ -74,8 +74,8 @@ class PaymentCallbackController extends Controller
         $base = rtrim(config('sslcommerz.frontend_url'), '/');
 
         return redirect()->away($tranId
-            ? $base . '/fees/payment-result?tran_id=' . rawurlencode($tranId)
-            : $base . '/fees');
+            ? $base.'/fees/payment-result?tran_id='.rawurlencode($tranId)
+            : $base.'/fees');
     }
 
     // Transaction and validation IDs are plain letters, numbers and a few symbols

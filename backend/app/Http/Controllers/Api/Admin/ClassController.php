@@ -22,31 +22,31 @@ class ClassController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data  = $request->validate($this->rules(null), $this->messages());
+        $data = $request->validate($this->rules(null), $this->messages());
         $class = SchoolClass::create([
-            'name'          => $data['name'],
+            'name' => $data['name'],
             'display_order' => $data['display_order'],
         ]);
 
         return response()->json([
             'message' => 'Class created. It is now available in the student and assignment forms.',
-            'data'    => $this->payloads(SchoolClass::whereKey($class->id))->first(),
+            'data' => $this->payloads(SchoolClass::whereKey($class->id))->first(),
         ], 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
     {
         $class = SchoolClass::findOrFail($id);
-        $data  = $request->validate($this->rules($class->id), $this->messages());
+        $data = $request->validate($this->rules($class->id), $this->messages());
 
         $class->update([
-            'name'          => $data['name'],
+            'name' => $data['name'],
             'display_order' => $data['display_order'],
         ]);
 
         return response()->json([
             'message' => 'Class updated successfully.',
-            'data'    => $this->payloads(SchoolClass::whereKey($class->id))->first(),
+            'data' => $this->payloads(SchoolClass::whereKey($class->id))->first(),
         ]);
     }
 
@@ -68,10 +68,10 @@ class ClassController extends Controller
     private function messages(): array
     {
         return [
-            'name.unique'          => 'A class with this name already exists.',
+            'name.unique' => 'A class with this name already exists.',
             'display_order.unique' => 'Another class already uses this display order. Choose a different number.',
-            'display_order.min'    => 'The display order must be between 1 and 30.',
-            'display_order.max'    => 'The display order must be between 1 and 30.',
+            'display_order.min' => 'The display order must be between 1 and 30.',
+            'display_order.max' => 'The display order must be between 1 and 30.',
         ];
     }
 
@@ -89,23 +89,23 @@ class ClassController extends Controller
             ->get()
             ->map(function ($c) use ($counts) {
                 $sections = $c->sections->map(fn ($s) => [
-                    'id'            => $s->id,
-                    'name'          => $s->name,
+                    'id' => $s->id,
+                    'name' => $s->name,
                     'student_count' => $counts->get($s->id, 0),
                 ])->values();
 
                 return [
-                    'id'             => $c->id,
-                    'name'           => $c->name,
-                    'display_order'  => $c->display_order,
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'display_order' => $c->display_order,
                     'group_required' => SchoolRules::groupRequired($c),
-                    'student_count'  => $sections->sum('student_count'),
-                    'sections'       => $sections,
-                    'subjects'       => $c->subjects->map(fn ($s) => [
-                        'id'      => $s->id,
-                        'name'    => $s->name,
+                    'student_count' => $sections->sum('student_count'),
+                    'sections' => $sections,
+                    'subjects' => $c->subjects->map(fn ($s) => [
+                        'id' => $s->id,
+                        'name' => $s->name,
                         'name_bn' => $s->name_bn,
-                        'code'    => $s->code,
+                        'code' => $s->code,
                     ])->values(),
                 ];
             })

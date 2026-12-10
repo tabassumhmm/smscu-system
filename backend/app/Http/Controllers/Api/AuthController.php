@@ -37,9 +37,9 @@ class AuthController extends Controller
         $token = $user->createToken('student-portal', ['*'], $expiresAt);
 
         return response()->json([
-            'token'      => $token->plainTextToken,
+            'token' => $token->plainTextToken,
             'expires_at' => $expiresAt->toIso8601String(),
-            'user'       => $this->userPayload($user),
+            'user' => $this->userPayload($user),
         ]);
     }
 
@@ -62,10 +62,10 @@ class AuthController extends Controller
     private function userPayload(User $user): array
     {
         return [
-            'id'         => $user->id,
-            'name'       => $user->name,
-            'login_id'   => $user->login_id,
-            'role'       => $user->role?->name,
+            'id' => $user->id,
+            'name' => $user->name,
+            'login_id' => $user->login_id,
+            'role' => $user->role?->name,
             'role_label' => $user->role?->display_name,
         ];
     }

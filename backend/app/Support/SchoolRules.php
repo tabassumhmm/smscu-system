@@ -7,11 +7,15 @@ use App\Models\SchoolClass;
 // The allowed values and rules shared by several admin screens
 final class SchoolRules
 {
-    public const SHIFTS       = ['morning', 'day'];
-    public const GROUPS       = ['science', 'commerce', 'arts'];
-    public const GENDERS      = ['male', 'female', 'other'];
+    public const SHIFTS = ['morning', 'day'];
+
+    public const GROUPS = ['science', 'commerce', 'arts'];
+
+    public const GENDERS = ['male', 'female', 'other'];
+
     public const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-    public const RELATIONS    = [
+
+    public const RELATIONS = [
         'Father', 'Mother', 'Brother', 'Sister', 'Grandfather', 'Grandmother', 'Uncle', 'Aunt', 'Other',
     ];
 

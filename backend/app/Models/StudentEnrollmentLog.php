@@ -16,7 +16,7 @@ class StudentEnrollmentLog extends Model
     protected function casts(): array
     {
         return [
-            'changes'    => 'array',
+            'changes' => 'array',
             'changed_at' => 'datetime',
         ];
     }

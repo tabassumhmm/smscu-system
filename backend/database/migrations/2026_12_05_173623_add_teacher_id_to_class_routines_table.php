@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('class_routines', function (Blueprint $table) {
             // Links a routine period to a real teacher. The text field teacher_name stays.
             $table->foreignId('teacher_id')->nullable()->after('subject_id')
-                  ->constrained('teachers')->nullOnDelete();
+                ->constrained('teachers')->nullOnDelete();
         });
     }
 

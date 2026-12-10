@@ -38,12 +38,12 @@ class StudentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'q'                   => ['nullable', 'string', 'max:100'],
-            'school_class_id'     => ['nullable', 'integer'],
-            'section_id'          => ['nullable', 'integer'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'school_class_id' => ['nullable', 'integer'],
+            'section_id' => ['nullable', 'integer'],
             'academic_session_id' => ['nullable', 'integer'],
-            'status'              => ['nullable', Rule::in(['active', 'inactive'])],
-            'page'                => ['nullable', 'integer', 'min:1'],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $query = Student::query()->with([
@@ -69,7 +69,7 @@ class StudentController extends Controller
         // Search by name (English or Bangla) or Student ID. Escape % and _ so that
         // typing them does not match everything.
         if (! empty($filters['q'])) {
-            $like = '%' . addcslashes($filters['q'], '%_\\') . '%';
+            $like = '%'.addcslashes($filters['q'], '%_\\').'%';
 
             $query->where(fn ($w) => $w
                 ->where('full_name', 'like', $like)
@@ -90,24 +90,24 @@ class StudentController extends Controller
 
             return [
                 'student_code' => $s->student_code,
-                'full_name'    => $s->full_name,
+                'full_name' => $s->full_name,
                 'full_name_bn' => $s->full_name_bn,
-                'photo_url'    => $s->photo_path ? '/storage/' . $s->photo_path : null,
-                'class'        => $e?->schoolClass?->name,
-                'section'      => $e?->section?->name,
-                'session'      => $e?->academicSession?->name,
-                'roll_number'  => $e?->roll_number,
-                'is_active'    => (bool) $s->user->is_active,
+                'photo_url' => $s->photo_path ? '/storage/'.$s->photo_path : null,
+                'class' => $e?->schoolClass?->name,
+                'section' => $e?->section?->name,
+                'session' => $e?->academicSession?->name,
+                'roll_number' => $e?->roll_number,
+                'is_active' => (bool) $s->user->is_active,
             ];
         })->values();
 
         return response()->json(['data' => [
             'students' => $students,
-            'meta'     => [
+            'meta' => [
                 'current_page' => $page->currentPage(),
-                'last_page'    => $page->lastPage(),
-                'total'        => $page->total(),
-                'per_page'     => $page->perPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+                'per_page' => $page->perPage(),
             ],
         ]]);
     }
@@ -123,11 +123,11 @@ class StudentController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data  = $request->validate($this->createRules($request), $this->messages());
+        $data = $request->validate($this->createRules($request), $this->messages());
         $class = SchoolClass::findOrFail($data['school_class_id']);
         $group = $this->resolveGroup($class, $data['group'] ?? null);
 
-        $password  = TemporaryPassword::generate();
+        $password = TemporaryPassword::generate();
         $photoPath = $request->hasFile('photo')
             ? $request->file('photo')->store('student-photos', 'public')
             : null;
@@ -136,28 +136,28 @@ class StudentController extends Controller
             // All or nothing: the login, the profile and the enrollment are created together
             $student = DB::transaction(function () use ($data, $group, $password, $photoPath) {
                 $user = User::create([
-                    'role_id'   => Role::where('name', 'student')->firstOrFail()->id,
-                    'name'      => $data['full_name'],
-                    'login_id'  => $data['student_code'],
-                    'password'  => $password,   // stored as a secure hash by the 'hashed' cast
+                    'role_id' => Role::where('name', 'student')->firstOrFail()->id,
+                    'name' => $data['full_name'],
+                    'login_id' => $data['student_code'],
+                    'password' => $password,   // stored as a secure hash by the 'hashed' cast
                     'is_active' => true,
                 ]);
 
                 $student = Student::create(array_merge(Arr::only($data, self::STUDENT_FIELDS), [
-                    'user_id'      => $user->id,
+                    'user_id' => $user->id,
                     'student_code' => $data['student_code'],
-                    'photo_path'   => $photoPath,
+                    'photo_path' => $photoPath,
                 ]));
 
                 StudentEnrollment::create([
-                    'student_id'          => $student->id,
+                    'student_id' => $student->id,
                     'academic_session_id' => $data['academic_session_id'],
-                    'school_class_id'     => $data['school_class_id'],
-                    'section_id'          => $data['section_id'],
-                    'roll_number'         => $data['roll_number'],
-                    'shift'               => $data['shift'],
-                    'group'               => $group,
-                    'status'              => 'active',
+                    'school_class_id' => $data['school_class_id'],
+                    'section_id' => $data['section_id'],
+                    'roll_number' => $data['roll_number'],
+                    'shift' => $data['shift'],
+                    'group' => $group,
+                    'status' => 'active',
                 ]);
 
                 return $student;
@@ -171,10 +171,10 @@ class StudentController extends Controller
         }
 
         return response()->json([
-            'message'     => 'Student created. The login account is ready.',
+            'message' => 'Student created. The login account is ready.',
             // Shown once. Only the hash is stored, so it cannot be read again.
             'credentials' => ['login_id' => $data['student_code'], 'password' => $password],
-            'data'        => $this->detail($this->findStudent($student->student_code)),
+            'data' => $this->detail($this->findStudent($student->student_code)),
         ], 201);
     }
 
@@ -182,7 +182,7 @@ class StudentController extends Controller
 
     public function update(Request $request, string $code): JsonResponse
     {
-        $student    = $this->findStudent($code);
+        $student = $this->findStudent($code);
         $enrollment = $this->latestEnrollment($student);
 
         $rules = $this->personalRules();
@@ -202,7 +202,7 @@ class StudentController extends Controller
 
         // Student ID, class, section and session are not in the rules, so they can
         // never be changed here, even if they are sent.
-        $data  = $request->validate($rules, $this->messages());
+        $data = $request->validate($rules, $this->messages());
         $group = $enrollment ? $this->resolveGroup($enrollment->schoolClass, $data['group'] ?? null) : null;
 
         DB::transaction(function () use ($student, $enrollment, $data, $group) {
@@ -214,15 +214,15 @@ class StudentController extends Controller
             if ($enrollment) {
                 $enrollment->update([
                     'roll_number' => $data['roll_number'],
-                    'shift'       => $data['shift'],
-                    'group'       => $group,
+                    'shift' => $data['shift'],
+                    'group' => $group,
                 ]);
             }
         });
 
         return response()->json([
             'message' => 'Student updated successfully.',
-            'data'    => $this->detail($this->findStudent($code)),
+            'data' => $this->detail($this->findStudent($code)),
         ]);
     }
 
@@ -245,7 +245,7 @@ class StudentController extends Controller
 
         return response()->json([
             'message' => 'Photograph updated.',
-            'data'    => $this->detail($this->findStudent($code)),
+            'data' => $this->detail($this->findStudent($code)),
         ]);
     }
 
@@ -253,9 +253,9 @@ class StudentController extends Controller
 
     public function status(Request $request, string $code): JsonResponse
     {
-        $data    = $request->validate(['is_active' => ['required', 'boolean']]);
+        $data = $request->validate(['is_active' => ['required', 'boolean']]);
         $student = $this->findStudent($code);
-        $active  = (bool) $data['is_active'];
+        $active = (bool) $data['is_active'];
 
         $student->user->update(['is_active' => $active]);
 
@@ -268,7 +268,7 @@ class StudentController extends Controller
             'message' => $active
                 ? 'Student account activated.'
                 : 'Student account deactivated. The student has been signed out.',
-            'data'    => $this->detail($this->findStudent($code)),
+            'data' => $this->detail($this->findStudent($code)),
         ]);
     }
 
@@ -276,7 +276,7 @@ class StudentController extends Controller
 
     public function resetPassword(string $code): JsonResponse
     {
-        $student  = $this->findStudent($code);
+        $student = $this->findStudent($code);
         $password = TemporaryPassword::generate();
 
         DB::transaction(function () use ($student, $password) {
@@ -285,7 +285,7 @@ class StudentController extends Controller
         });
 
         return response()->json([
-            'message'     => 'Password reset. The student has been signed out.',
+            'message' => 'Password reset. The student has been signed out.',
             'credentials' => ['login_id' => $student->student_code, 'password' => $password],
         ]);
     }
@@ -294,28 +294,28 @@ class StudentController extends Controller
 
     private function personalRules(): array
     {
-        $phone = ['string', 'regex:' . SchoolRules::PHONE_REGEX];
+        $phone = ['string', 'regex:'.SchoolRules::PHONE_REGEX];
 
         return [
-            'full_name'         => ['required', 'string', 'max:150'],
-            'full_name_bn'      => ['nullable', 'string', 'max:150'],
-            'date_of_birth'     => ['required', 'date_format:Y-m-d', 'before:today'],
-            'gender'            => ['required', Rule::in(SchoolRules::GENDERS)],
-            'blood_group'       => ['nullable', Rule::in(SchoolRules::BLOOD_GROUPS)],
-            'phone'             => array_merge(['required'], $phone),
-            'email'             => ['nullable', 'email', 'max:255'],
-            'present_address'   => ['required', 'string', 'max:500'],
+            'full_name' => ['required', 'string', 'max:150'],
+            'full_name_bn' => ['nullable', 'string', 'max:150'],
+            'date_of_birth' => ['required', 'date_format:Y-m-d', 'before:today'],
+            'gender' => ['required', Rule::in(SchoolRules::GENDERS)],
+            'blood_group' => ['nullable', Rule::in(SchoolRules::BLOOD_GROUPS)],
+            'phone' => array_merge(['required'], $phone),
+            'email' => ['nullable', 'email', 'max:255'],
+            'present_address' => ['required', 'string', 'max:500'],
             'permanent_address' => ['required', 'string', 'max:500'],
-            'admission_date'    => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'previous_school'   => ['nullable', 'string', 'max:150'],
-            'previous_class'    => ['nullable', 'string', 'max:100'],
-            'previous_result'   => ['nullable', 'string', 'max:100'],
+            'admission_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'previous_school' => ['nullable', 'string', 'max:150'],
+            'previous_class' => ['nullable', 'string', 'max:100'],
+            'previous_result' => ['nullable', 'string', 'max:100'],
 
-            'guardian_name'     => ['required', 'string', 'max:150'],
+            'guardian_name' => ['required', 'string', 'max:150'],
             'guardian_relation' => ['required', Rule::in(SchoolRules::RELATIONS)],
-            'guardian_phone'    => array_merge(['required'], $phone),
+            'guardian_phone' => array_merge(['required'], $phone),
 
-            'emergency_contact_name'  => ['nullable', 'string', 'max:150', 'required_with:emergency_contact_phone'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:150', 'required_with:emergency_contact_phone'],
             'emergency_contact_phone' => array_merge(['nullable', 'required_with:emergency_contact_name'], $phone),
         ];
     }
@@ -362,17 +362,17 @@ class StudentController extends Controller
         $phone = 'Enter a valid Bangladeshi mobile number, for example 01712345678.';
 
         return array_merge(PhotoRules::messages(), [
-            'phone.regex'                           => $phone,
-            'guardian_phone.regex'                  => $phone,
-            'emergency_contact_phone.regex'         => $phone,
-            'student_code.unique'                   => 'This ID is already in use. Please choose a different Student ID.',
-            'student_code.regex'                    => 'The Student ID may contain only letters, numbers and hyphens (4 to 30 characters).',
-            'academic_session_id.exists'            => 'New students can only be enrolled in the current academic session.',
-            'section_id.exists'                     => 'This section does not belong to the selected class.',
-            'roll_number.unique'                    => 'This roll number is already used in the selected section.',
-            'date_of_birth.before'                  => 'The date of birth must be in the past.',
-            'admission_date.before_or_equal'        => 'The admission date cannot be in the future.',
-            'emergency_contact_name.required_with'  => 'Please enter the emergency contact name as well.',
+            'phone.regex' => $phone,
+            'guardian_phone.regex' => $phone,
+            'emergency_contact_phone.regex' => $phone,
+            'student_code.unique' => 'This ID is already in use. Please choose a different Student ID.',
+            'student_code.regex' => 'The Student ID may contain only letters, numbers and hyphens (4 to 30 characters).',
+            'academic_session_id.exists' => 'New students can only be enrolled in the current academic session.',
+            'section_id.exists' => 'This section does not belong to the selected class.',
+            'roll_number.unique' => 'This roll number is already used in the selected section.',
+            'date_of_birth.before' => 'The date of birth must be in the past.',
+            'admission_date.before_or_equal' => 'The admission date cannot be in the future.',
+            'emergency_contact_name.required_with' => 'Please enter the emergency contact name as well.',
             'emergency_contact_phone.required_with' => 'Please enter the emergency contact phone as well.',
         ]);
     }
@@ -386,7 +386,7 @@ class StudentController extends Controller
 
         if (! $group) {
             throw ValidationException::withMessages([
-                'group' => 'Please choose a group for ' . $class->name . '.',
+                'group' => 'Please choose a group for '.$class->name.'.',
             ]);
         }
 
@@ -414,53 +414,53 @@ class StudentController extends Controller
 
         return [
             'account' => [
-                'login_id'   => $s->user->login_id,
-                'is_active'  => (bool) $s->user->is_active,
+                'login_id' => $s->user->login_id,
+                'is_active' => (bool) $s->user->is_active,
                 'created_on' => $s->created_at?->toDateString(),
             ],
             'personal' => [
-                'student_code'      => $s->student_code,
-                'full_name'         => $s->full_name,
-                'full_name_bn'      => $s->full_name_bn,
-                'date_of_birth'     => $s->date_of_birth->toDateString(),
-                'gender'            => $s->gender,
-                'blood_group'       => $s->blood_group,
-                'phone'             => $s->phone,
-                'email'             => $s->email,
-                'present_address'   => $s->present_address,
+                'student_code' => $s->student_code,
+                'full_name' => $s->full_name,
+                'full_name_bn' => $s->full_name_bn,
+                'date_of_birth' => $s->date_of_birth->toDateString(),
+                'gender' => $s->gender,
+                'blood_group' => $s->blood_group,
+                'phone' => $s->phone,
+                'email' => $s->email,
+                'present_address' => $s->present_address,
                 'permanent_address' => $s->permanent_address,
-                'photo_url'         => $s->photo_path ? '/storage/' . $s->photo_path : null,
+                'photo_url' => $s->photo_path ? '/storage/'.$s->photo_path : null,
             ],
             'academic' => [
-                'session'         => $e?->academicSession?->name,
-                'class'           => $e?->schoolClass?->name,
-                'section'         => $e?->section?->name,
-                'roll_number'     => $e?->roll_number,
-                'shift'           => $e?->shift,
-                'group'           => $e?->group,
-                'group_required'  => $e ? SchoolRules::groupRequired($e->schoolClass) : false,
-                'admission_date'  => $s->admission_date->toDateString(),
+                'session' => $e?->academicSession?->name,
+                'class' => $e?->schoolClass?->name,
+                'section' => $e?->section?->name,
+                'roll_number' => $e?->roll_number,
+                'shift' => $e?->shift,
+                'group' => $e?->group,
+                'group_required' => $e ? SchoolRules::groupRequired($e->schoolClass) : false,
+                'admission_date' => $s->admission_date->toDateString(),
                 'previous_school' => $s->previous_school,
-                'previous_class'  => $s->previous_class,
+                'previous_class' => $s->previous_class,
                 'previous_result' => $s->previous_result,
             ],
             'guardian' => [
-                'guardian_name'           => $s->guardian_name,
-                'guardian_relation'       => $s->guardian_relation,
-                'guardian_phone'          => $s->guardian_phone,
-                'emergency_contact_name'  => $s->emergency_contact_name,
+                'guardian_name' => $s->guardian_name,
+                'guardian_relation' => $s->guardian_relation,
+                'guardian_phone' => $s->guardian_phone,
+                'emergency_contact_name' => $s->emergency_contact_name,
                 'emergency_contact_phone' => $s->emergency_contact_phone,
             ],
             'enrollments' => $s->enrollments
                 ->sortByDesc('academic_session_id')
                 ->map(fn ($x) => [
-                    'session'     => $x->academicSession->name,
-                    'class'       => $x->schoolClass->name,
-                    'section'     => $x->section->name,
+                    'session' => $x->academicSession->name,
+                    'class' => $x->schoolClass->name,
+                    'section' => $x->section->name,
                     'roll_number' => $x->roll_number,
-                    'shift'       => $x->shift,
-                    'group'       => $x->group,
-                    'status'      => $x->status,
+                    'shift' => $x->shift,
+                    'group' => $x->group,
+                    'status' => $x->status,
                 ])->values(),
         ];
     }

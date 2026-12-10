@@ -9,11 +9,11 @@ class StudentEnrollment extends Model
     // The fields whose changes are written to the history, with their readable names
     private const TRACKED = [
         'school_class_id' => 'Class',
-        'section_id'      => 'Section',
-        'roll_number'     => 'Roll number',
-        'shift'           => 'Shift',
-        'group'           => 'Group',
-        'status'          => 'Status',
+        'section_id' => 'Section',
+        'roll_number' => 'Roll number',
+        'shift' => 'Shift',
+        'group' => 'Group',
+        'status' => 'Status',
     ];
 
     protected $fillable = [
@@ -62,21 +62,21 @@ class StudentEnrollment extends Model
 
         return match ($field) {
             'school_class_id' => SchoolClass::find($value)?->name,
-            'section_id'      => Section::find($value)?->name,
-            default           => $value,
+            'section_id' => Section::find($value)?->name,
+            default => $value,
         };
     }
 
     private static function writeHistory(self $enrollment, string $action, array $changes): void
     {
         StudentEnrollmentLog::create([
-            'student_id'            => $enrollment->student_id,
+            'student_id' => $enrollment->student_id,
             'student_enrollment_id' => $enrollment->id,
-            'action'                => $action,
-            'changes'               => $changes,
+            'action' => $action,
+            'changes' => $changes,
             // The authenticated user. Seeders and other console commands have no user.
-            'changed_by'            => app()->runningInConsole() ? null : request()->user()?->id,
-            'changed_at'            => now(),
+            'changed_by' => app()->runningInConsole() ? null : request()->user()?->id,
+            'changed_at' => now(),
         ]);
     }
 

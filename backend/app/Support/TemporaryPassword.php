@@ -8,12 +8,12 @@ final class TemporaryPassword
 {
     public static function generate(int $length = 10): string
     {
-        $upper  = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        $lower  = 'abcdefghijkmnpqrstuvwxyz';
+        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $lower = 'abcdefghijkmnpqrstuvwxyz';
         $digits = '23456789';
 
         $chars = [self::pick($upper), self::pick($lower), self::pick($digits)];
-        $all   = $upper . $lower . $digits;
+        $all = $upper.$lower.$digits;
 
         while (count($chars) < $length) {
             $chars[] = self::pick($all);

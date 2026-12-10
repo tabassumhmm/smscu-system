@@ -34,8 +34,8 @@ class ProfileController extends Controller
             ],
             'address' => ['sometimes', 'nullable', 'string', 'max:500'],
         ], [
-            'phone.regex'  => 'Enter a valid Bangladeshi mobile number, for example 01712345678.',
-            'email.email'  => 'Enter a valid email address.',
+            'phone.regex' => 'Enter a valid Bangladeshi mobile number, for example 01712345678.',
+            'email.email' => 'Enter a valid email address.',
             'email.unique' => 'This email address is already used by another account.',
         ]);
 
@@ -53,28 +53,28 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => 'Profile updated successfully.',
-            'data'    => $this->payload($request),
+            'data' => $this->payload($request),
         ]);
     }
 
     private function payload(Request $request): array
     {
-        $user        = $request->user();
-        $access      = new TeacherAccess($user);   // always built from the authenticated user
-        $teacher     = $access->teacher;
+        $user = $request->user();
+        $access = new TeacherAccess($user);   // always built from the authenticated user
+        $teacher = $access->teacher;
         $assignments = $access->assignments();
 
         // One row per class + section, with the subjects taught there
         $classes = $assignments
             ->sortBy(fn ($a) => sprintf('%03d-%s', $a->schoolClass->display_order, $a->section->name))
-            ->groupBy(fn ($a) => $a->academic_session_id . '-' . $a->school_class_id . '-' . $a->section_id)
+            ->groupBy(fn ($a) => $a->academic_session_id.'-'.$a->school_class_id.'-'.$a->section_id)
             ->map(function ($group) {
                 $first = $group->first();
 
                 return [
-                    'class'    => $first->schoolClass->name,
-                    'section'  => $first->section->name,
-                    'session'  => $first->academicSession->name,
+                    'class' => $first->schoolClass->name,
+                    'section' => $first->section->name,
+                    'session' => $first->academicSession->name,
                     'subjects' => $group->pluck('subject.name')->values(),
                 ];
             })
@@ -82,17 +82,17 @@ class ProfileController extends Controller
 
         return [
             'personal' => [
-                'name'         => $user->name,
+                'name' => $user->name,
                 'teacher_code' => $teacher->teacher_code,
-                'designation'  => $teacher->designation,
-                'department'   => $teacher->department,
-                'phone'        => $teacher->phone,
-                'email'        => $teacher->email,
-                'address'      => $teacher->address,
-                'photo_url'    => $teacher->photo_path ? '/storage/' . $teacher->photo_path : null,
+                'designation' => $teacher->designation,
+                'department' => $teacher->department,
+                'phone' => $teacher->phone,
+                'email' => $teacher->email,
+                'address' => $teacher->address,
+                'photo_url' => $teacher->photo_path ? '/storage/'.$teacher->photo_path : null,
             ],
-            'subjects'        => $assignments->pluck('subject.name')->unique()->sort()->values(),
-            'classes'         => $classes,
+            'subjects' => $assignments->pluck('subject.name')->unique()->sort()->values(),
+            'classes' => $classes,
             // Tells the frontend which fields to show as editable
             'editable_fields' => ['phone', 'email', 'address'],
         ];

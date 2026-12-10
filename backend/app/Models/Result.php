@@ -14,10 +14,10 @@ class Result extends Model
     protected function casts(): array
     {
         return [
-            'total_marks'    => 'decimal:2',
+            'total_marks' => 'decimal:2',
             'obtained_marks' => 'decimal:2',
-            'gpa'            => 'decimal:2',
-            'is_sample'      => 'boolean',
+            'gpa' => 'decimal:2',
+            'is_sample' => 'boolean',
         ];
     }
 

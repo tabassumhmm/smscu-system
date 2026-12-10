@@ -30,6 +30,12 @@ use App\Http\Controllers\Api\Teacher\NoticeController as TeacherNoticeController
 use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\Teacher\RoutineController as TeacherRoutineController;
 use App\Http\Controllers\Api\Teacher\StudentController as TeacherStudentController;
+use App\Http\Controllers\Api\SchoolInfoController;
+use App\Http\Controllers\Api\System\AcademicSessionController as SystemSessionController;
+use App\Http\Controllers\Api\System\ActivityLogController as SystemActivityLogController;
+use App\Http\Controllers\Api\System\DashboardController as SystemDashboardController;
+use App\Http\Controllers\Api\System\SchoolSettingController as SystemSchoolSettingController;
+use App\Http\Controllers\Api\System\UserController as SystemUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -46,6 +52,9 @@ Route::prefix('auth')->group(function () {
 // Rate-limited per visitor, so the form cannot be flooded and IDs cannot be guessed quickly
 Route::post('admissions', [AdmissionController::class, 'store'])->middleware('throttle:5,1');
 Route::post('admissions/lookup', [AdmissionController::class, 'lookup'])->middleware('throttle:10,1');
+
+// ---------- Public: school name, logo and contact details (for the website and portals) ----------
+Route::get('school-info', [SchoolInfoController::class, 'show'])->middleware('throttle:60,1');
 
 // ---------- Student APIs: valid token AND the student role ----------
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
@@ -171,6 +180,36 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::delete('admissions/{id}', [AdminAdmissionController::class, 'destroy'])->whereNumber('id');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
+});
+
+// ---------- System Administration: ONLY super_admin ----------
+// School Admins get 403 here. Every rule is also checked inside the controllers.
+Route::middleware(['auth:sanctum', 'role:super_admin'])->prefix('system')->group(function () {
+    Route::get('dashboard', [SystemDashboardController::class, 'index']);
+
+    // User & Role Management
+    Route::get('users', [SystemUserController::class, 'index']);
+    Route::post('users', [SystemUserController::class, 'store'])->middleware('throttle:30,1');
+    Route::put('users/{id}', [SystemUserController::class, 'update'])->whereNumber('id');
+    Route::patch('users/{id}/role', [SystemUserController::class, 'role'])->whereNumber('id')->middleware('throttle:10,1');
+    Route::patch('users/{id}/status', [SystemUserController::class, 'status'])->whereNumber('id');
+    Route::post('users/{id}/reset-password', [SystemUserController::class, 'resetPassword'])
+        ->whereNumber('id')->middleware('throttle:10,1');
+
+    // School Information
+    Route::get('school', [SystemSchoolSettingController::class, 'show']);
+    Route::put('school', [SystemSchoolSettingController::class, 'update']);
+    Route::post('school/logo', [SystemSchoolSettingController::class, 'logo'])->middleware('throttle:10,1');
+    Route::delete('school/logo', [SystemSchoolSettingController::class, 'removeLogo']);
+
+    // Academic Sessions (no delete route: history is kept)
+    Route::get('sessions', [SystemSessionController::class, 'index']);
+    Route::post('sessions', [SystemSessionController::class, 'store'])->middleware('throttle:30,1');
+    Route::put('sessions/{id}', [SystemSessionController::class, 'update'])->whereNumber('id');
+    Route::patch('sessions/{id}/current', [SystemSessionController::class, 'setCurrent'])->whereNumber('id');
+
+    // System Activity Logs (read-only: no edit or delete route exists)
+    Route::get('activity-logs', [SystemActivityLogController::class, 'index']);
 });
 
 // ---------- Payment gateway callbacks: no login (the gateway has none), always validated ----------

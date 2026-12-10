@@ -1,11 +1,15 @@
 import { useState } from 'react'
+import useSchoolInfo from '../school/useSchoolInfo'
 
-// Shows /logo.png (put the school logo at frontend/public/logo.png).
-// If the file is missing, a simple placeholder is shown instead.
+// Shows the logo uploaded in System Administration > School Information.
+// Without an uploaded logo it shows /logo.png (frontend/public/logo.png),
+// and if that file is missing too, a simple placeholder.
 export default function SchoolLogo({ size = 72 }) {
-  const [failed, setFailed] = useState(false)
+  const school = useSchoolInfo()
+  const src = school?.logo_url || '/logo.png'
+  const [failedSrc, setFailedSrc] = useState(null)
 
-  if (failed) {
+  if (failedSrc === src) {
     return (
       <div
         className="rounded-full bg-white text-forest-700 font-bold flex items-center justify-center"
@@ -18,11 +22,11 @@ export default function SchoolLogo({ size = 72 }) {
 
   return (
     <img
-      src="/logo.png"
-      alt="Shahid Model School & College logo"
+      src={src}
+      alt={(school?.name ?? 'School') + ' logo'}
       width={size}
       height={size}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className="object-contain"
     />
   )

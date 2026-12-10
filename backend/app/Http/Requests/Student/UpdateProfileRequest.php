@@ -21,8 +21,8 @@ class UpdateProfileRequest extends FormRequest
                 // Bangladeshi mobile: 01XXXXXXXXX, optionally with +88 or 88 in front
                 'regex:/^(?:\+?88)?01[3-9]\d{8}$/',
             ],
-            'email'             => ['sometimes', 'nullable', 'email', 'max:255'],
-            'present_address'   => ['sometimes', 'nullable', 'string', 'max:500'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
+            'present_address' => ['sometimes', 'nullable', 'string', 'max:500'],
             'permanent_address' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];
     }

@@ -10,14 +10,14 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            'super_admin'       => 'Super Admin',
-            'school_admin'      => 'School Admin',
-            'principal'         => 'Principal',
-            'teacher'           => 'Teacher',
-            'accountant'        => 'Accountant',
+            'super_admin' => 'Super Admin',
+            'school_admin' => 'School Admin',
+            'principal' => 'Principal',
+            'teacher' => 'Teacher',
+            'accountant' => 'Accountant',
             'admission_officer' => 'Admission Officer',
-            'exam_controller'   => 'Examination Controller',
-            'student'           => 'Student',
+            'exam_controller' => 'Examination Controller',
+            'student' => 'Student',
         ];
 
         foreach ($roles as $name => $displayName) {

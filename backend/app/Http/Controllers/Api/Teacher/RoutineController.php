@@ -26,7 +26,7 @@ class RoutineController extends Controller
 
         // class + section + subject combinations this teacher is assigned to
         $assigned = $current
-            ->map(fn ($a) => $a->school_class_id . '-' . $a->section_id . '-' . $a->subject_id)
+            ->map(fn ($a) => $a->school_class_id.'-'.$a->section_id.'-'.$a->subject_id)
             ->flip();
 
         // Linked to this teacher by relationship (teacher_id), not by the teacher_name text,
@@ -37,30 +37,30 @@ class RoutineController extends Controller
             ->orderBy('start_time')
             ->get()
             ->filter(fn ($r) => $assigned->has(
-                $r->school_class_id . '-' . $r->section_id . '-' . $r->subject_id
+                $r->school_class_id.'-'.$r->section_id.'-'.$r->subject_id
             ));
 
         $byDay = $periods->groupBy('day_of_week');
 
         $days = collect(self::DAYS)->map(fn ($day) => [
-            'day'     => $day,
+            'day' => $day,
             'periods' => ($byDay->get($day) ?? collect())
                 ->sortBy('start_time')
                 ->map(fn ($r) => [
-                    'start_time'  => substr($r->start_time, 0, 5),
-                    'end_time'    => substr($r->end_time, 0, 5),
-                    'subject'     => $r->subject->name,
-                    'class'       => $r->schoolClass->name,
-                    'section'     => $r->section->name,
+                    'start_time' => substr($r->start_time, 0, 5),
+                    'end_time' => substr($r->end_time, 0, 5),
+                    'subject' => $r->subject->name,
+                    'class' => $r->schoolClass->name,
+                    'section' => $r->section->name,
                     'room_number' => $r->room_number,
                 ])->values(),
         ])->values();
 
         return response()->json([
             'data' => [
-                'today'                => strtolower(now()->englishDayOfWeek),
-                'total_periods'        => $periods->count(),
-                'days'                 => $days,
+                'today' => strtolower(now()->englishDayOfWeek),
+                'total_periods' => $periods->count(),
+                'days' => $days,
                 'includes_sample_data' => $periods->contains('is_sample', true),
             ],
         ]);

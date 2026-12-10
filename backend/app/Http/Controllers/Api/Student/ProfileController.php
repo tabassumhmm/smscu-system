@@ -24,7 +24,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => 'Profile updated successfully.',
-            'data'    => $this->payload($this->currentStudent($request)),
+            'data' => $this->payload($this->currentStudent($request)),
         ]);
     }
 
@@ -43,35 +43,35 @@ class ProfileController extends Controller
 
         return [
             'personal' => [
-                'student_code'      => $s->student_code,
-                'full_name'         => $s->full_name,
-                'full_name_bn'      => $s->full_name_bn,
-                'date_of_birth'     => $s->date_of_birth->toDateString(),
-                'gender'            => $s->gender,
-                'blood_group'       => $s->blood_group,
-                'phone'             => $s->phone,
-                'email'             => $s->email,
-                'present_address'   => $s->present_address,
+                'student_code' => $s->student_code,
+                'full_name' => $s->full_name,
+                'full_name_bn' => $s->full_name_bn,
+                'date_of_birth' => $s->date_of_birth->toDateString(),
+                'gender' => $s->gender,
+                'blood_group' => $s->blood_group,
+                'phone' => $s->phone,
+                'email' => $s->email,
+                'present_address' => $s->present_address,
                 'permanent_address' => $s->permanent_address,
-                'photo_url'         => $s->photo_path ? '/storage/' . $s->photo_path : null,
+                'photo_url' => $s->photo_path ? '/storage/'.$s->photo_path : null,
             ],
             'academic' => [
-                'session'         => $e?->academicSession?->name,
-                'class'           => $e?->schoolClass?->name,
-                'section'         => $e?->section?->name,
-                'roll_number'     => $e?->roll_number,
-                'shift'           => $e?->shift,
-                'group'           => $e?->group,
-                'admission_date'  => $s->admission_date->toDateString(),
+                'session' => $e?->academicSession?->name,
+                'class' => $e?->schoolClass?->name,
+                'section' => $e?->section?->name,
+                'roll_number' => $e?->roll_number,
+                'shift' => $e?->shift,
+                'group' => $e?->group,
+                'admission_date' => $s->admission_date->toDateString(),
                 'previous_school' => $s->previous_school,
-                'previous_class'  => $s->previous_class,
+                'previous_class' => $s->previous_class,
                 'previous_result' => $s->previous_result,
             ],
             'guardian' => [
-                'guardian_name'           => $s->guardian_name,
-                'guardian_relation'       => $s->guardian_relation,
-                'guardian_phone'          => $s->guardian_phone,
-                'emergency_contact_name'  => $s->emergency_contact_name,
+                'guardian_name' => $s->guardian_name,
+                'guardian_relation' => $s->guardian_relation,
+                'guardian_phone' => $s->guardian_phone,
+                'emergency_contact_name' => $s->emergency_contact_name,
                 'emergency_contact_phone' => $s->emergency_contact_phone,
             ],
             // Tells the frontend which fields to show as editable

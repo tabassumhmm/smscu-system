@@ -31,24 +31,24 @@ class RoutineController extends Controller
         $days = $routines->groupBy('day_of_week')
             ->sortBy(fn ($items, $day) => self::DAY_ORDER[$day] ?? 99)
             ->map(fn ($items, $day) => [
-                'day'     => $day,
+                'day' => $day,
                 'periods' => $items->map(fn ($r) => [
-                    'start_time'   => substr($r->start_time, 0, 5),
-                    'end_time'     => substr($r->end_time, 0, 5),
-                    'subject'      => $r->subject->name,
-                    'subject_bn'   => $r->subject->name_bn,
+                    'start_time' => substr($r->start_time, 0, 5),
+                    'end_time' => substr($r->end_time, 0, 5),
+                    'subject' => $r->subject->name,
+                    'subject_bn' => $r->subject->name_bn,
                     'teacher_name' => $r->teacher_name,
-                    'room_number'  => $r->room_number,
+                    'room_number' => $r->room_number,
                 ])->values(),
             ])
             ->values();
 
         return response()->json([
             'data' => [
-                'class'                => $enrollment->schoolClass->name,
-                'section'              => $enrollment->section->name,
-                'session'              => $enrollment->academicSession->name,
-                'days'                 => $days,
+                'class' => $enrollment->schoolClass->name,
+                'section' => $enrollment->section->name,
+                'session' => $enrollment->academicSession->name,
+                'days' => $days,
                 'includes_sample_data' => $routines->contains('is_sample', true),
             ],
         ]);
@@ -72,16 +72,16 @@ class RoutineController extends Controller
             $exam = $items->first()->exam;
 
             return [
-                'exam_id'    => $exam->id,
-                'exam_name'  => $exam->name,
+                'exam_id' => $exam->id,
+                'exam_name' => $exam->name,
                 'start_date' => $exam->start_date?->toDateString(),
-                'end_date'   => $exam->end_date?->toDateString(),
-                'entries'    => $items->map(fn ($r) => [
-                    'date'        => $r->exam_date->toDateString(),
-                    'start_time'  => substr($r->start_time, 0, 5),
-                    'end_time'    => substr($r->end_time, 0, 5),
-                    'subject'     => $r->subject->name,
-                    'subject_bn'  => $r->subject->name_bn,
+                'end_date' => $exam->end_date?->toDateString(),
+                'entries' => $items->map(fn ($r) => [
+                    'date' => $r->exam_date->toDateString(),
+                    'start_time' => substr($r->start_time, 0, 5),
+                    'end_time' => substr($r->end_time, 0, 5),
+                    'subject' => $r->subject->name,
+                    'subject_bn' => $r->subject->name_bn,
                     'room_number' => $r->room_number,
                 ])->values(),
             ];
@@ -89,9 +89,9 @@ class RoutineController extends Controller
 
         return response()->json([
             'data' => [
-                'class'                => $enrollment->schoolClass->name,
-                'session'              => $enrollment->academicSession->name,
-                'exams'                => $exams,
+                'class' => $enrollment->schoolClass->name,
+                'session' => $enrollment->academicSession->name,
+                'exams' => $exams,
                 'includes_sample_data' => $routines->contains('is_sample', true),
             ],
         ]);

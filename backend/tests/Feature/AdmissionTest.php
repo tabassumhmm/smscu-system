@@ -19,17 +19,17 @@ class AdmissionTest extends TestCase
     private function form(array $override = []): array
     {
         return array_merge([
-            'student_name'   => 'Rahim Uddin',
-            'date_of_birth'  => now()->subYears(10)->toDateString(),
-            'gender'         => 'Male',
-            'class_name'     => 'Class 5',
-            'shift'          => 'Boys',
-            'residence'      => 'Residential',
-            'father_name'    => 'Karim Uddin',
-            'mother_name'    => 'Amena Begum',
+            'student_name' => 'Rahim Uddin',
+            'date_of_birth' => now()->subYears(10)->toDateString(),
+            'gender' => 'Male',
+            'class_name' => 'Class 5',
+            'shift' => 'Boys',
+            'residence' => 'Residential',
+            'father_name' => 'Karim Uddin',
+            'mother_name' => 'Amena Begum',
             'guardian_phone' => '01712345678',
-            'address'        => 'House 1, Road 2, Uttara, Dhaka',
-            'agree'          => '1',
+            'address' => 'House 1, Road 2, Uttara, Dhaka',
+            'agree' => '1',
         ], $override);
     }
 
@@ -38,10 +38,10 @@ class AdmissionTest extends TestCase
         $roleModel = Role::firstOrCreate(['name' => $role], ['display_name' => ucfirst($role)]);
 
         return User::create([
-            'role_id'   => $roleModel->id,
-            'name'      => ucfirst($role) . ' User',
-            'login_id'  => strtoupper($role) . '-' . random_int(1000, 9999),
-            'password'  => 'secret-password',
+            'role_id' => $roleModel->id,
+            'name' => ucfirst($role).' User',
+            'login_id' => strtoupper($role).'-'.random_int(1000, 9999),
+            'password' => 'secret-password',
             'is_active' => true,
         ]);
     }

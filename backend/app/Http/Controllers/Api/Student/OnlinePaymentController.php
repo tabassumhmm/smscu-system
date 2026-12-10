@@ -61,14 +61,14 @@ class OnlinePaymentController extends Controller
         $p = $txn->payment;
 
         return [
-            'tran_id'      => $txn->tran_id,
-            'status'       => $p->status,
-            'amount'       => (float) $p->amount,
+            'tran_id' => $txn->tran_id,
+            'status' => $p->status,
+            'amount' => (float) $p->amount,
             'fee_category' => $p->fee->fee_category,
-            'method'       => $p->methodLabel(),
-            'receipt_no'   => $p->receipt_no,
-            'paid_on'      => $p->status === Payment::CONFIRMED ? $p->paid_on->toDateString() : null,
-            'is_test'      => (bool) $p->is_test,
+            'method' => $p->methodLabel(),
+            'receipt_no' => $p->receipt_no,
+            'paid_on' => $p->status === Payment::CONFIRMED ? $p->paid_on->toDateString() : null,
+            'is_test' => (bool) $p->is_test,
         ];
     }
 }

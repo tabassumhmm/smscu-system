@@ -1,10 +1,11 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+﻿import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
 import HomeRedirect from './auth/HomeRedirect'
 import StudentLayout from './layouts/StudentLayout'
 import TeacherLayout from './layouts/TeacherLayout'
 import AdminLayout from './layouts/AdminLayout'
+import SystemLayout from './layouts/SystemLayout'
 import PortalShell from './PortalShell'
 import SiteApp from './site/SiteApp'
 
@@ -47,6 +48,13 @@ import AdminNoticesPage from './pages/admin/AdminNoticesPage'
 import AdminNoticeFormPage from './pages/admin/AdminNoticeFormPage'
 import AdminAdmissionsPage from './pages/admin/AdminAdmissionsPage'
 import AdminAdmissionDetailPage from './pages/admin/AdminAdmissionDetailPage'
+
+// System Admin Portal pages (super_admin only)
+import SystemDashboardPage from './pages/system/SystemDashboardPage'
+import SystemUsersPage from './pages/system/SystemUsersPage'
+import SystemSchoolInfoPage from './pages/system/SystemSchoolInfoPage'
+import SystemSessionsPage from './pages/system/SystemSessionsPage'
+import SystemActivityLogsPage from './pages/system/SystemActivityLogsPage'
 
 const ADMIN_ROLES = ['school_admin', 'super_admin']
 
@@ -120,6 +128,18 @@ export default function App() {
                 <Route path="/admin/admissions" element={<AdminAdmissionsPage />} />
                 <Route path="/admin/admissions/:id" element={<AdminAdmissionDetailPage />} />
                 <Route path="/admin/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
+              </Route>
+            </Route>
+
+            {/* System Admin Portal: needs a logged-in SUPER ADMIN */}
+            <Route element={<ProtectedRoute role="super_admin" />}>
+              <Route element={<SystemLayout />}>
+                <Route path="/system/dashboard" element={<SystemDashboardPage />} />
+                <Route path="/system/users" element={<SystemUsersPage />} />
+                <Route path="/system/school" element={<SystemSchoolInfoPage />} />
+                <Route path="/system/sessions" element={<SystemSessionsPage />} />
+                <Route path="/system/activity-logs" element={<SystemActivityLogsPage />} />
+                <Route path="/system/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
               </Route>
             </Route>
           </Route>

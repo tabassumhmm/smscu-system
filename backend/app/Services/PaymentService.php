@@ -38,8 +38,8 @@ class PaymentService
             }
 
             $balance = $this->balance($fee);
-            $amount  = Money::toPaisa($data['amount']);
-            $min     = Money::toPaisa(config('payments.min_amount'));
+            $amount = Money::toPaisa($data['amount']);
+            $min = Money::toPaisa(config('payments.min_amount'));
 
             if ($balance['outstanding'] <= 0) {
                 $this->fail('amount', 'This fee is already fully paid.');
@@ -50,16 +50,16 @@ class PaymentService
             }
 
             if ($amount < $min) {
-                $this->fail('amount', 'The smallest amount you can pay is ৳ ' . Money::format($min) . '.');
+                $this->fail('amount', 'The smallest amount you can pay is ৳ '.Money::format($min).'.');
             }
 
             if ($amount > $balance['available']) {
-                $this->fail('amount', 'The amount cannot be more than ৳ ' . Money::format($balance['available'])
-                    . ($balance['pending'] > 0 ? ' (payments of ৳ ' . Money::format($balance['pending']) . ' are in progress).' : '.'));
+                $this->fail('amount', 'The amount cannot be more than ৳ '.Money::format($balance['available'])
+                    .($balance['pending'] > 0 ? ' (payments of ৳ '.Money::format($balance['pending']).' are in progress).' : '.'));
             }
 
             if ((! config('payments.partial_allowed') || ! $fee->allows_partial) && $amount !== $balance['available']) {
-                $this->fail('amount', 'This fee must be paid in full: ৳ ' . Money::format($balance['available']) . '.');
+                $this->fail('amount', 'This fee must be paid in full: ৳ '.Money::format($balance['available']).'.');
             }
 
             // A transaction reference can be used only once. A rejected payment frees its reference.
@@ -74,15 +74,15 @@ class PaymentService
             // The status, the verifier and the receipt are never taken from the request
             $payment = Payment::create([
                 'student_fee_id' => $fee->id,
-                'amount'         => Money::format($amount),
-                'paid_on'        => $data['paid_on'],
-                'method'         => $data['method'],
-                'source'         => Payment::SOURCE_MANUAL,
-                'reference_no'   => $data['reference_no'],
-                'status'         => Payment::PENDING,
-                'note'           => $data['note'] ?? null,
-                'submitted_by'   => $user->id,
-                'is_sample'      => false,
+                'amount' => Money::format($amount),
+                'paid_on' => $data['paid_on'],
+                'method' => $data['method'],
+                'source' => Payment::SOURCE_MANUAL,
+                'reference_no' => $data['reference_no'],
+                'status' => Payment::PENDING,
+                'note' => $data['note'] ?? null,
+                'submitted_by' => $user->id,
+                'is_sample' => false,
             ]);
 
             $this->log($payment, $user, 'submitted', null, Payment::PENDING, $payment->note);
@@ -101,7 +101,7 @@ class PaymentService
         abort_if($feeId === null, 404, 'Payment not found.');
 
         return DB::transaction(function () use ($paymentId, $feeId, $admin) {
-            $fee     = StudentFee::whereKey($feeId)->lockForUpdate()->firstOrFail();
+            $fee = StudentFee::whereKey($feeId)->lockForUpdate()->firstOrFail();
             $balance = $this->balance($fee);
 
             /** @var Payment|null $payment */
@@ -115,11 +115,11 @@ class PaymentService
             }
 
             $payment->update([
-                'status'           => Payment::CONFIRMED,
-                'verified_by'      => $admin->id,
-                'verified_at'      => now(),
+                'status' => Payment::CONFIRMED,
+                'verified_by' => $admin->id,
+                'verified_at' => now(),
                 'rejection_reason' => null,
-                'receipt_no'       => sprintf('RCP-%s-%06d', now()->format('Y'), $payment->id),
+                'receipt_no' => sprintf('RCP-%s-%06d', now()->format('Y'), $payment->id),
             ]);
 
             $this->log($payment, $admin, 'confirmed', Payment::PENDING, Payment::CONFIRMED, null);
@@ -148,7 +148,7 @@ class PaymentService
         abort_if($feeId === null, 404, 'Payment not found.');
 
         return DB::transaction(function () use ($paymentId, $feeId, $admin, $reason) {
-            $fee     = StudentFee::whereKey($feeId)->lockForUpdate()->firstOrFail();
+            $fee = StudentFee::whereKey($feeId)->lockForUpdate()->firstOrFail();
             $balance = $this->balance($fee);
 
             /** @var Payment|null $payment */
@@ -158,9 +158,9 @@ class PaymentService
             $this->requirePending($payment);
 
             $payment->update([
-                'status'           => Payment::REJECTED,
-                'verified_by'      => $admin->id,
-                'verified_at'      => now(),
+                'status' => Payment::REJECTED,
+                'verified_by' => $admin->id,
+                'verified_at' => now(),
                 'rejection_reason' => $reason,
             ]);
 
@@ -178,25 +178,24 @@ class PaymentService
     public function balance(StudentFee $fee): array
     {
         $payments = Payment::where('student_fee_id', $fee->id)->lockForUpdate()->get();
-        $now      = now();
-        $paisa    = fn ($p) => Money::toPaisa($p->amount);
+        $now = now();
+        $paisa = fn ($p) => Money::toPaisa($p->amount);
 
-        $total     = Money::toPaisa($fee->total_amount);
+        $total = Money::toPaisa($fee->total_amount);
         $confirmed = $payments->where('status', Payment::CONFIRMED)->sum($paisa);
 
-        $held = $payments->filter(fn ($p) =>
-            in_array($p->status, [Payment::PENDING, Payment::REVIEW], true)
+        $held = $payments->filter(fn ($p) => in_array($p->status, [Payment::PENDING, Payment::REVIEW], true)
             || ($p->status === Payment::PROCESSING && $p->expires_at && $p->expires_at->gt($now))
         )->sum($paisa);
 
         return [
-            'payments'    => $payments,
-            'total'       => $total,
-            'confirmed'   => $confirmed,
-            'pending'     => $held,
+            'payments' => $payments,
+            'total' => $total,
+            'confirmed' => $confirmed,
+            'pending' => $held,
             'outstanding' => max(0, $total - $confirmed),
             // What can still be started: money that is spoken for cannot be paid twice
-            'available'   => max(0, $total - $confirmed - $held),
+            'available' => max(0, $total - $confirmed - $held),
         ];
     }
 
@@ -204,7 +203,7 @@ class PaymentService
     private function requirePending(Payment $payment): void
     {
         if ($payment->status !== Payment::PENDING) {
-            $this->fail('payment', 'This payment has already been ' . $payment->status . ' and cannot be processed again.');
+            $this->fail('payment', 'This payment has already been '.$payment->status.' and cannot be processed again.');
         }
     }
 
@@ -220,12 +219,12 @@ class PaymentService
     private function log(Payment $payment, User $user, string $action, ?string $old, string $new, ?string $note): void
     {
         PaymentLog::create([
-            'payment_id'   => $payment->id,
-            'action'       => $action,
-            'old_status'   => $old,
-            'new_status'   => $new,
-            'amount'       => $payment->amount,
-            'note'         => $note,
+            'payment_id' => $payment->id,
+            'action' => $action,
+            'old_status' => $old,
+            'new_status' => $new,
+            'amount' => $payment->amount,
+            'note' => $note,
             'performed_by' => $user->id,
             'performed_at' => now(),
         ]);

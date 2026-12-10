@@ -24,14 +24,14 @@ class SubjectController extends Controller
 
         $subject = Subject::create([
             'school_class_id' => $data['school_class_id'],
-            'name'            => $data['name'],
-            'name_bn'         => $data['name_bn'] ?? null,
-            'code'            => $data['code'],
+            'name' => $data['name'],
+            'name_bn' => $data['name_bn'] ?? null,
+            'code' => $data['code'],
         ]);
 
         return response()->json([
             'message' => 'Subject added. Teachers can now be assigned to it.',
-            'data'    => $this->payload($subject),
+            'data' => $this->payload($subject),
         ], 201);
     }
 
@@ -45,14 +45,14 @@ class SubjectController extends Controller
         $data = $request->validate($this->rules($subject->school_class_id, $subject->id), $this->messages());
 
         $subject->update([
-            'name'    => $data['name'],
+            'name' => $data['name'],
             'name_bn' => $data['name_bn'] ?? null,
-            'code'    => $data['code'],
+            'code' => $data['code'],
         ]);
 
         return response()->json([
             'message' => 'Subject updated successfully.',
-            'data'    => $this->payload($subject->fresh()),
+            'data' => $this->payload($subject->fresh()),
         ]);
     }
 
@@ -65,9 +65,9 @@ class SubjectController extends Controller
     private function rules($classId, ?int $ignoreId): array
     {
         return [
-            'name'    => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100'],
             'name_bn' => ['nullable', 'string', 'max:100'],
-            'code'    => [
+            'code' => [
                 'required', 'regex:/^[A-Z0-9]{2,10}$/',
                 // Unique within the class
                 Rule::unique('subjects', 'code')->where('school_class_id', $classId)->ignore($ignoreId),
@@ -79,18 +79,18 @@ class SubjectController extends Controller
     {
         return [
             'code.unique' => 'This class already has a subject with this code.',
-            'code.regex'  => 'The subject code must be 2 to 10 letters or numbers, for example MATH.',
+            'code.regex' => 'The subject code must be 2 to 10 letters or numbers, for example MATH.',
         ];
     }
 
     private function payload(Subject $s): array
     {
         return [
-            'id'              => $s->id,
+            'id' => $s->id,
             'school_class_id' => $s->school_class_id,
-            'name'            => $s->name,
-            'name_bn'         => $s->name_bn,
-            'code'            => $s->code,
+            'name' => $s->name,
+            'name_bn' => $s->name_bn,
+            'code' => $s->code,
         ];
     }
 }

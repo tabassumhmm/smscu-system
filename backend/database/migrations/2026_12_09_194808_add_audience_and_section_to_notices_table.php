@@ -15,7 +15,7 @@ return new class extends Migration
 
             // Optional: limit a class notice to one section of that class
             $table->foreignId('section_id')->nullable()->after('school_class_id')
-                  ->constrained('sections')->nullOnDelete();
+                ->constrained('sections')->nullOnDelete();
         });
     }
 

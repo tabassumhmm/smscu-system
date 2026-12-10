@@ -23,8 +23,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',   // passwords are hashed automatically
-            'is_active'         => 'boolean',
+            'password' => 'hashed',   // passwords are hashed automatically
+            'is_active' => 'boolean',
         ];
     }
 

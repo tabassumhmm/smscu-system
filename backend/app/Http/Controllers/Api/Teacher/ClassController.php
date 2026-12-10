@@ -20,11 +20,11 @@ class ClassController extends Controller
                 '%03d-%s-%s', $a->schoolClass->display_order, $a->section->name, $a->subject->name
             ))
             ->map(fn ($a) => [
-                'section_id'    => $a->section_id,
-                'class'         => $a->schoolClass->name,
-                'section'       => $a->section->name,
-                'session'       => $a->academicSession->name,
-                'subject'       => $a->subject->name,
+                'section_id' => $a->section_id,
+                'class' => $a->schoolClass->name,
+                'section' => $a->section->name,
+                'session' => $a->academicSession->name,
+                'subject' => $a->subject->name,
                 'student_count' => $access->sectionStudentCount(
                     $a->academic_session_id, $a->school_class_id, $a->section_id
                 ),

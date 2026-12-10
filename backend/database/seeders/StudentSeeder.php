@@ -16,7 +16,7 @@ class StudentSeeder extends Seeder
     public function run(): void
     {
         $studentRole = Role::where('name', 'student')->firstOrFail();
-        $session     = AcademicSession::where('is_current', true)->firstOrFail();
+        $session = AcademicSession::where('is_current', true)->firstOrFail();
 
         // All people and addresses below are fictional.
         $demoStudents = [
@@ -131,31 +131,31 @@ class StudentSeeder extends Seeder
             // The login account. The 'hashed' cast in the User model
             // stores this password as a secure hash, never as plain text.
             $user = User::create([
-                'role_id'   => $studentRole->id,
-                'name'      => $d['student']['full_name'],
-                'login_id'  => $d['login_id'],
-                'password'  => 'Student@2026',
+                'role_id' => $studentRole->id,
+                'name' => $d['student']['full_name'],
+                'login_id' => $d['login_id'],
+                'password' => 'Student@2026',
                 'is_active' => true,
             ]);
 
-            $class   = SchoolClass::where('name', $d['class'])->firstOrFail();
+            $class = SchoolClass::where('name', $d['class'])->firstOrFail();
             $section = Section::where('school_class_id', $class->id)
-                              ->where('name', $d['section'])->firstOrFail();
+                ->where('name', $d['section'])->firstOrFail();
 
             $student = Student::create(array_merge($d['student'], [
-                'user_id'      => $user->id,
+                'user_id' => $user->id,
                 'student_code' => $d['login_id'],
             ]));
 
             StudentEnrollment::create([
-                'student_id'          => $student->id,
+                'student_id' => $student->id,
                 'academic_session_id' => $session->id,
-                'school_class_id'     => $class->id,
-                'section_id'          => $section->id,
-                'roll_number'         => $d['roll'],
-                'shift'               => $d['shift'],
-                'group'               => $d['group'],
-                'status'              => 'active',
+                'school_class_id' => $class->id,
+                'section_id' => $section->id,
+                'roll_number' => $d['roll'],
+                'shift' => $d['shift'],
+                'group' => $d['group'],
+                'status' => 'active',
             ]);
         }
     }

@@ -27,19 +27,19 @@ class AttendanceController extends Controller
             ->groupBy('school_class_id')
             ->map(fn ($group) => [
                 'school_class_id' => $group->first()->school_class_id,
-                'class'           => $group->first()->schoolClass->name,
-                'sections'        => $group->map(fn ($a) => [
+                'class' => $group->first()->schoolClass->name,
+                'sections' => $group->map(fn ($a) => [
                     'section_id' => $a->section_id,
-                    'section'    => $a->section->name,
+                    'section' => $a->section->name,
                 ])->values(),
             ])
             ->values();
 
         return response()->json(['data' => [
-            'today'       => today()->toDateString(),
-            'earliest'    => $this->earliestEditable()->toDateString(),
+            'today' => today()->toDateString(),
+            'earliest' => $this->earliestEditable()->toDateString(),
             'window_days' => $this->windowDays(),
-            'classes'     => $classes,
+            'classes' => $classes,
         ]]);
     }
 
@@ -50,7 +50,7 @@ class AttendanceController extends Controller
         $dateString = $date->toDateString();
 
         $enrollments = $this->sectionEnrollments($assignment);
-        $studentIds  = $enrollments->pluck('student_id');
+        $studentIds = $enrollments->pluck('student_id');
 
         $records = StudentAttendance::whereIn('student_id', $studentIds)
             ->where('date', $dateString)
@@ -67,62 +67,62 @@ class AttendanceController extends Controller
 
         $students = $enrollments->map(function ($e) use ($records, $logs) {
             $record = $records->get($e->student_id);
-            $last   = $logs->get($e->student_id)?->first();
+            $last = $logs->get($e->student_id)?->first();
 
             return [
-                'student_code'    => $e->student->student_code,
-                'full_name'       => $e->student->full_name,
-                'full_name_bn'    => $e->student->full_name_bn,
-                'roll_number'     => $e->roll_number,
-                'status'          => $record?->status,
-                'remarks'         => $record?->remarks,
+                'student_code' => $e->student->student_code,
+                'full_name' => $e->student->full_name,
+                'full_name_bn' => $e->student->full_name_bn,
+                'roll_number' => $e->roll_number,
+                'status' => $record?->status,
+                'remarks' => $record?->remarks,
                 // sample = seeded demonstration data, teacher = saved by a teacher
-                'source'          => $record
+                'source' => $record
                     ? ($record->is_sample ? 'sample' : ($record->marked_by ? 'teacher' : 'school'))
                     : null,
                 'last_updated_by' => $last?->changedBy
-                    ? $last->changedBy->name . ' (' . $last->changedBy->login_id . ')'
+                    ? $last->changedBy->name.' ('.$last->changedBy->login_id.')'
                     : null,
                 'last_updated_at' => $last?->changed_at->toIso8601String(),
             ];
         })->values();
 
         return response()->json(['data' => [
-            'date'            => $dateString,
-            'editable'        => $date->gte($this->earliestEditable()),
+            'date' => $dateString,
+            'editable' => $date->gte($this->earliestEditable()),
             'weekend_warning' => $date->isFriday() || $date->isSaturday(),
-            'earliest'        => $this->earliestEditable()->toDateString(),
-            'window_days'     => $this->windowDays(),
-            'students'        => $students,
+            'earliest' => $this->earliestEditable()->toDateString(),
+            'window_days' => $this->windowDays(),
+            'students' => $students,
         ]]);
     }
 
     // Save attendance for one class, section and date
     public function store(Request $request): JsonResponse
     {
-        $days     = $this->windowDays();
+        $days = $this->windowDays();
         $earliest = $this->earliestEditable()->toDateString();
-        $latest   = today()->toDateString();
+        $latest = today()->toDateString();
 
         $data = $request->validate([
-            'school_class_id'         => ['required', 'integer'],
-            'section_id'              => ['required', 'integer'],
-            'date'                    => ['required', 'date_format:Y-m-d', "after_or_equal:$earliest", "before_or_equal:$latest"],
-            'records'                 => ['required', 'array', 'min:1', 'max:200'],
-            'records.*.student_code'  => ['required', 'string', 'max:50', 'distinct'],
-            'records.*.status'        => ['required', 'in:present,absent,late'],
-            'records.*.remarks'       => ['nullable', 'string', 'max:255'],
+            'school_class_id' => ['required', 'integer'],
+            'section_id' => ['required', 'integer'],
+            'date' => ['required', 'date_format:Y-m-d', "after_or_equal:$earliest", "before_or_equal:$latest"],
+            'records' => ['required', 'array', 'min:1', 'max:200'],
+            'records.*.student_code' => ['required', 'string', 'max:50', 'distinct'],
+            'records.*.status' => ['required', 'in:present,absent,late'],
+            'records.*.remarks' => ['nullable', 'string', 'max:255'],
         ], [
-            'date.after_or_equal'              => "Attendance can only be recorded for today and the previous {$days} days (from {$earliest}).",
-            'date.before_or_equal'             => 'You cannot record attendance for a future date.',
-            'records.required'                 => 'There are no students to record.',
-            'records.*.status.required'        => 'Please choose Present, Absent or Late for every student.',
-            'records.*.status.in'              => 'Status must be Present, Absent or Late.',
-            'records.*.student_code.distinct'  => 'A student appears more than once in the list.',
+            'date.after_or_equal' => "Attendance can only be recorded for today and the previous {$days} days (from {$earliest}).",
+            'date.before_or_equal' => 'You cannot record attendance for a future date.',
+            'records.required' => 'There are no students to record.',
+            'records.*.status.required' => 'Please choose Present, Absent or Late for every student.',
+            'records.*.status.in' => 'Status must be Present, Absent or Late.',
+            'records.*.student_code.distinct' => 'A student appears more than once in the list.',
         ]);
 
         // The teacher comes from the token. The class and section must be assigned to them.
-        $access     = new TeacherAccess($request->user());
+        $access = new TeacherAccess($request->user());
         $assignment = $this->authorizedAssignment(
             $access, (int) $data['school_class_id'], (int) $data['section_id']
         );
@@ -140,7 +140,7 @@ class AttendanceController extends Controller
         }
 
         $userId = $request->user()->id;   // always from the authenticated user
-        $now    = now();
+        $now = now();
 
         // All or nothing: if anything fails, nothing is saved
         [$created, $updated, $unchanged] = DB::transaction(function () use ($data, $students, $userId, $now) {
@@ -161,16 +161,17 @@ class AttendanceController extends Controller
                 // Nothing changed: no update and no history entry
                 if ($existing && $existing->status === $row['status'] && $existing->remarks === $remarks) {
                     $unchanged++;
+
                     continue;
                 }
 
-                $oldStatus  = $existing?->status;
+                $oldStatus = $existing?->status;
                 $oldRemarks = $existing?->remarks;
 
                 if ($existing) {
                     $existing->update([
-                        'status'    => $row['status'],
-                        'remarks'   => $remarks,
+                        'status' => $row['status'],
+                        'remarks' => $remarks,
                         'marked_by' => $userId,
                         'is_sample' => false,   // a teacher's change is a real record
                     ]);
@@ -178,25 +179,25 @@ class AttendanceController extends Controller
                 } else {
                     StudentAttendance::create([
                         'student_id' => $student->id,
-                        'date'       => $data['date'],
-                        'status'     => $row['status'],
-                        'remarks'    => $remarks,
-                        'marked_by'  => $userId,
-                        'is_sample'  => false,
+                        'date' => $data['date'],
+                        'status' => $row['status'],
+                        'remarks' => $remarks,
+                        'marked_by' => $userId,
+                        'is_sample' => false,
                     ]);
                     $created++;
                 }
 
                 // The update history: who changed what, and when
                 StudentAttendanceLog::create([
-                    'student_id'  => $student->id,
-                    'date'        => $data['date'],
-                    'old_status'  => $oldStatus,
-                    'new_status'  => $row['status'],
+                    'student_id' => $student->id,
+                    'date' => $data['date'],
+                    'old_status' => $oldStatus,
+                    'new_status' => $row['status'],
                     'old_remarks' => $oldRemarks,
                     'new_remarks' => $remarks,
-                    'changed_by'  => $userId,
-                    'changed_at'  => $now,
+                    'changed_by' => $userId,
+                    'changed_at' => $now,
                 ]);
             }
 
@@ -204,9 +205,9 @@ class AttendanceController extends Controller
         });
 
         return response()->json([
-            'message'   => "Attendance saved: {$created} added, {$updated} updated, {$unchanged} unchanged.",
-            'created'   => $created,
-            'updated'   => $updated,
+            'message' => "Attendance saved: {$created} added, {$updated} updated, {$unchanged} unchanged.",
+            'created' => $created,
+            'updated' => $updated,
             'unchanged' => $unchanged,
         ]);
     }
@@ -226,15 +227,15 @@ class AttendanceController extends Controller
             ->limit(100)
             ->get()
             ->map(fn ($l) => [
-                'student_code'  => $l->student->student_code,
-                'full_name'     => $l->student->full_name,
-                'old_status'    => $l->old_status,
-                'new_status'    => $l->new_status,
-                'old_remarks'   => $l->old_remarks,
-                'new_remarks'   => $l->new_remarks,
-                'changed_by'    => $l->changedBy?->name,
+                'student_code' => $l->student->student_code,
+                'full_name' => $l->student->full_name,
+                'old_status' => $l->old_status,
+                'new_status' => $l->new_status,
+                'old_remarks' => $l->old_remarks,
+                'new_remarks' => $l->new_remarks,
+                'changed_by' => $l->changedBy?->name,
                 'changed_by_id' => $l->changedBy?->login_id,
-                'changed_at'    => $l->changed_at->toIso8601String(),
+                'changed_at' => $l->changed_at->toIso8601String(),
             ])
             ->values();
 
@@ -258,11 +259,11 @@ class AttendanceController extends Controller
     {
         $data = $request->validate([
             'school_class_id' => ['required', 'integer'],
-            'section_id'      => ['required', 'integer'],
-            'date'            => ['required', 'date_format:Y-m-d'],
+            'section_id' => ['required', 'integer'],
+            'date' => ['required', 'date_format:Y-m-d'],
         ]);
 
-        $access     = new TeacherAccess($request->user());
+        $access = new TeacherAccess($request->user());
         $assignment = $this->authorizedAssignment(
             $access, (int) $data['school_class_id'], (int) $data['section_id']
         );

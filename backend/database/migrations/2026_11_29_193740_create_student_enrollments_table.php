@@ -25,7 +25,7 @@ return new class extends Migration
             $table->unique(['student_id', 'academic_session_id']);
 
             // Two students cannot share a roll number in the same section and session
-           $table->unique(['academic_session_id', 'section_id', 'roll_number'], 'enrollment_unique_roll');
+            $table->unique(['academic_session_id', 'section_id', 'roll_number'], 'enrollment_unique_roll');
         });
     }
 

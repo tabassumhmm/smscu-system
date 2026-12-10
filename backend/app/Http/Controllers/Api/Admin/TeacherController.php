@@ -29,9 +29,9 @@ class TeacherController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'q'      => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
-            'page'   => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $query = Teacher::query()->with([
@@ -45,7 +45,7 @@ class TeacherController extends Controller
         // Search by name, Teacher ID, email or phone. Escape % and _ so that
         // typing them does not match everything.
         if (! empty($filters['q'])) {
-            $like = '%' . addcslashes($filters['q'], '%_\\') . '%';
+            $like = '%'.addcslashes($filters['q'], '%_\\').'%';
 
             $query->where(fn ($w) => $w
                 ->where('teacher_code', 'like', $like)
@@ -59,26 +59,26 @@ class TeacherController extends Controller
 
         $teachers = $page->getCollection()->map(fn ($t) => [
             'teacher_code' => $t->teacher_code,
-            'name'         => $t->user->name,
-            'photo_url'    => $t->photo_path ? '/storage/' . $t->photo_path : null,
-            'email'        => $t->email,
-            'phone'        => $t->phone,
-            'designation'  => $t->designation,
-            'department'   => $t->department,
-            'classes'      => $t->assignments
-                ->map(fn ($a) => $a->schoolClass->name . ' ' . $a->section->name)
+            'name' => $t->user->name,
+            'photo_url' => $t->photo_path ? '/storage/'.$t->photo_path : null,
+            'email' => $t->email,
+            'phone' => $t->phone,
+            'designation' => $t->designation,
+            'department' => $t->department,
+            'classes' => $t->assignments
+                ->map(fn ($a) => $a->schoolClass->name.' '.$a->section->name)
                 ->unique()->values(),
-            'subjects'     => $t->assignments->pluck('subject.name')->unique()->values(),
-            'is_active'    => (bool) $t->user->is_active,
+            'subjects' => $t->assignments->pluck('subject.name')->unique()->values(),
+            'is_active' => (bool) $t->user->is_active,
         ])->values();
 
         return response()->json(['data' => [
             'teachers' => $teachers,
-            'meta'     => [
+            'meta' => [
                 'current_page' => $page->currentPage(),
-                'last_page'    => $page->lastPage(),
-                'total'        => $page->total(),
-                'per_page'     => $page->perPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+                'per_page' => $page->perPage(),
             ],
         ]]);
     }
@@ -96,7 +96,7 @@ class TeacherController extends Controller
     {
         $data = $request->validate($this->createRules(), $this->messages());
 
-        $password  = TemporaryPassword::generate();
+        $password = TemporaryPassword::generate();
         $photoPath = $request->hasFile('photo')
             ? $request->file('photo')->store('teacher-photos', 'public')
             : null;
@@ -105,18 +105,18 @@ class TeacherController extends Controller
             // All or nothing: the login and the profile are created together
             $teacher = DB::transaction(function () use ($data, $password, $photoPath) {
                 $user = User::create([
-                    'role_id'   => Role::where('name', 'teacher')->firstOrFail()->id,
-                    'name'      => $data['name'],
-                    'login_id'  => $data['teacher_code'],
-                    'email'     => $data['email'],
-                    'password'  => $password,   // stored as a secure hash by the 'hashed' cast
+                    'role_id' => Role::where('name', 'teacher')->firstOrFail()->id,
+                    'name' => $data['name'],
+                    'login_id' => $data['teacher_code'],
+                    'email' => $data['email'],
+                    'password' => $password,   // stored as a secure hash by the 'hashed' cast
                     'is_active' => true,
                 ]);
 
                 return Teacher::create(array_merge(Arr::only($data, self::TEACHER_FIELDS), [
-                    'user_id'      => $user->id,
+                    'user_id' => $user->id,
                     'teacher_code' => $data['teacher_code'],
-                    'photo_path'   => $photoPath,
+                    'photo_path' => $photoPath,
                 ]));
             });
         } catch (Throwable $e) {
@@ -128,10 +128,10 @@ class TeacherController extends Controller
         }
 
         return response()->json([
-            'message'     => 'Teacher created. The login account is ready.',
+            'message' => 'Teacher created. The login account is ready.',
             // Shown once. Only the hash is stored, so it cannot be read again.
             'credentials' => ['login_id' => $data['teacher_code'], 'password' => $password],
-            'data'        => $this->detail($this->findTeacher($teacher->teacher_code)),
+            'data' => $this->detail($this->findTeacher($teacher->teacher_code)),
         ], 201);
     }
 
@@ -154,7 +154,7 @@ class TeacherController extends Controller
 
         return response()->json([
             'message' => 'Teacher updated successfully.',
-            'data'    => $this->detail($this->findTeacher($code)),
+            'data' => $this->detail($this->findTeacher($code)),
         ]);
     }
 
@@ -177,7 +177,7 @@ class TeacherController extends Controller
 
         return response()->json([
             'message' => 'Photograph updated.',
-            'data'    => $this->detail($this->findTeacher($code)),
+            'data' => $this->detail($this->findTeacher($code)),
         ]);
     }
 
@@ -185,9 +185,9 @@ class TeacherController extends Controller
 
     public function status(Request $request, string $code): JsonResponse
     {
-        $data    = $request->validate(['is_active' => ['required', 'boolean']]);
+        $data = $request->validate(['is_active' => ['required', 'boolean']]);
         $teacher = $this->findTeacher($code);
-        $active  = (bool) $data['is_active'];
+        $active = (bool) $data['is_active'];
 
         $teacher->user->update(['is_active' => $active]);
 
@@ -200,7 +200,7 @@ class TeacherController extends Controller
             'message' => $active
                 ? 'Teacher account activated.'
                 : 'Teacher account deactivated. The teacher has been signed out.',
-            'data'    => $this->detail($this->findTeacher($code)),
+            'data' => $this->detail($this->findTeacher($code)),
         ]);
     }
 
@@ -208,7 +208,7 @@ class TeacherController extends Controller
 
     public function resetPassword(string $code): JsonResponse
     {
-        $teacher  = $this->findTeacher($code);
+        $teacher = $this->findTeacher($code);
         $password = TemporaryPassword::generate();
 
         DB::transaction(function () use ($teacher, $password) {
@@ -217,7 +217,7 @@ class TeacherController extends Controller
         });
 
         return response()->json([
-            'message'     => 'Password reset. The teacher has been signed out.',
+            'message' => 'Password reset. The teacher has been signed out.',
             'credentials' => ['login_id' => $teacher->teacher_code, 'password' => $password],
         ]);
     }
@@ -227,12 +227,12 @@ class TeacherController extends Controller
     private function profileRules(?int $ignoreUserId = null): array
     {
         return [
-            'name'        => ['required', 'string', 'max:150'],
-            'email'       => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($ignoreUserId)],
-            'phone'       => ['required', 'string', 'regex:' . SchoolRules::PHONE_REGEX],
-            'address'     => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($ignoreUserId)],
+            'phone' => ['required', 'string', 'regex:'.SchoolRules::PHONE_REGEX],
+            'address' => ['nullable', 'string', 'max:500'],
             'designation' => ['required', 'string', 'max:100'],
-            'department'  => ['required', 'string', 'max:100'],
+            'department' => ['required', 'string', 'max:100'],
         ];
     }
 
@@ -252,10 +252,10 @@ class TeacherController extends Controller
     private function messages(): array
     {
         return array_merge(PhotoRules::messages(), [
-            'phone.regex'          => 'Enter a valid Bangladeshi mobile number, for example 01712345678.',
-            'email.unique'         => 'This email address is already used by another account.',
-            'teacher_code.unique'  => 'This ID is already in use. Please choose a different Teacher ID.',
-            'teacher_code.regex'   => 'The Teacher ID may contain only letters, numbers and hyphens (4 to 30 characters).',
+            'phone.regex' => 'Enter a valid Bangladeshi mobile number, for example 01712345678.',
+            'email.unique' => 'This email address is already used by another account.',
+            'teacher_code.unique' => 'This ID is already in use. Please choose a different Teacher ID.',
+            'teacher_code.regex' => 'The Teacher ID may contain only letters, numbers and hyphens (4 to 30 characters).',
         ]);
     }
 
@@ -274,19 +274,19 @@ class TeacherController extends Controller
     {
         return [
             'account' => [
-                'login_id'   => $t->user->login_id,
-                'is_active'  => (bool) $t->user->is_active,
+                'login_id' => $t->user->login_id,
+                'is_active' => (bool) $t->user->is_active,
                 'created_on' => $t->created_at?->toDateString(),
             ],
             'personal' => [
                 'teacher_code' => $t->teacher_code,
-                'name'         => $t->user->name,
-                'email'        => $t->email,
-                'phone'        => $t->phone,
-                'address'      => $t->address,
-                'designation'  => $t->designation,
-                'department'   => $t->department,
-                'photo_url'    => $t->photo_path ? '/storage/' . $t->photo_path : null,
+                'name' => $t->user->name,
+                'email' => $t->email,
+                'phone' => $t->phone,
+                'address' => $t->address,
+                'designation' => $t->designation,
+                'department' => $t->department,
+                'photo_url' => $t->photo_path ? '/storage/'.$t->photo_path : null,
             ],
             'assignments' => $t->assignments
                 ->sortBy(fn ($a) => sprintf(
@@ -294,7 +294,7 @@ class TeacherController extends Controller
                 ))
                 ->map(fn ($a) => [
                     'session' => $a->academicSession->name,
-                    'class'   => $a->schoolClass->name,
+                    'class' => $a->schoolClass->name,
                     'section' => $a->section->name,
                     'subject' => $a->subject->name,
                 ])->values(),

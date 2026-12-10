@@ -17,11 +17,12 @@ class ReconcilePayments extends Command
 
         if (! $counts) {
             $this->info('Nothing to reconcile.');
+
             return self::SUCCESS;
         }
 
         foreach ($counts as $outcome => $n) {
-            $this->line(str_pad($outcome, 22) . $n);
+            $this->line(str_pad($outcome, 22).$n);
         }
 
         return self::SUCCESS;

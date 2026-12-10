@@ -50,9 +50,9 @@ class DemoDataSeeder extends Seeder
 
         foreach ($patterns as $code => [$absentEvery, $lateEvery]) {
             $student = Student::where('student_code', $code)->firstOrFail();
-            $day     = Carbon::parse('2026-09-01');
-            $end     = Carbon::parse('2026-11-29');
-            $count   = 0;
+            $day = Carbon::parse('2026-09-01');
+            $end = Carbon::parse('2026-11-29');
+            $count = 0;
 
             while ($day->lte($end)) {
                 // School week: Sunday to Thursday (Friday and Saturday are closed)
@@ -68,9 +68,9 @@ class DemoDataSeeder extends Seeder
 
                     StudentAttendance::create([
                         'student_id' => $student->id,
-                        'date'       => $day->toDateString(),
-                        'status'     => $status,
-                        'is_sample'  => true,
+                        'date' => $day->toDateString(),
+                        'status' => $status,
+                        'is_sample' => true,
                     ]);
                 }
                 $day->addDay();
@@ -94,12 +94,12 @@ class DemoDataSeeder extends Seeder
             foreach ($examDefs as $def) {
                 Exam::create([
                     'academic_session_id' => $this->session->id,
-                    'school_class_id'     => $class->id,
-                    'name'                => $def['name'],
-                    'start_date'          => $def['start'],
-                    'end_date'            => $def['end'],
-                    'is_published'        => $def['published'],
-                    'published_at'        => $def['published'] ? '2026-07-05 10:00:00' : null,
+                    'school_class_id' => $class->id,
+                    'name' => $def['name'],
+                    'start_date' => $def['start'],
+                    'end_date' => $def['end'],
+                    'is_published' => $def['published'],
+                    'published_at' => $def['published'] ? '2026-07-05 10:00:00' : null,
                 ]);
             }
         }
@@ -108,11 +108,11 @@ class DemoDataSeeder extends Seeder
         $scores = [
             'SMS-2026-0701' => [
                 'Half Yearly Examination' => ['BAN' => 78, 'ENG' => 72, 'MATH' => 85, 'SCI' => 69, 'BGS' => 74, 'REL' => 81],
-                'Pre-Test Examination'    => ['BAN' => 80, 'ENG' => 70, 'MATH' => 88, 'SCI' => 72, 'BGS' => 76, 'REL' => 84],
+                'Pre-Test Examination' => ['BAN' => 80, 'ENG' => 70, 'MATH' => 88, 'SCI' => 72, 'BGS' => 76, 'REL' => 84],
             ],
             'SMS-2026-0905' => [
                 'Half Yearly Examination' => ['BAN' => 66, 'ENG' => 71, 'MATH' => 58, 'PHY' => 63, 'CHE' => 70, 'BIO' => 76],
-                'Pre-Test Examination'    => ['BAN' => 69, 'ENG' => 74, 'MATH' => 61, 'PHY' => 66, 'CHE' => 73, 'BIO' => 79],
+                'Pre-Test Examination' => ['BAN' => 69, 'ENG' => 74, 'MATH' => 61, 'PHY' => 66, 'CHE' => 73, 'BIO' => 79],
             ],
         ];
 
@@ -124,29 +124,29 @@ class DemoDataSeeder extends Seeder
                 $exam = Exam::where('school_class_id', $classId)->where('name', $examName)->firstOrFail();
 
                 $totalObtained = 0;
-                $totalMax      = 0;
-                $points        = [];
+                $totalMax = 0;
+                $points = [];
 
                 foreach ($subjectScores as $subjectCode => $obtained) {
                     $subject = Subject::where('school_class_id', $classId)
-                                      ->where('code', $subjectCode)->firstOrFail();
+                        ->where('code', $subjectCode)->firstOrFail();
 
                     [$grade, $point] = $this->demoGrade($obtained);
 
                     Mark::create([
-                        'exam_id'        => $exam->id,
-                        'student_id'     => $student->id,
-                        'subject_id'     => $subject->id,
-                        'total_marks'    => 100,
+                        'exam_id' => $exam->id,
+                        'student_id' => $student->id,
+                        'subject_id' => $subject->id,
+                        'total_marks' => 100,
                         'obtained_marks' => $obtained,
-                        'grade'          => $grade,
-                        'grade_point'    => $point,
-                        'is_sample'      => true,
+                        'grade' => $grade,
+                        'grade_point' => $point,
+                        'is_sample' => true,
                     ]);
 
                     $totalObtained += $obtained;
-                    $totalMax      += 100;
-                    $points[]       = $point;
+                    $totalMax += 100;
+                    $points[] = $point;
                 }
 
                 // Any failed subject means GPA 0 and a failed result
@@ -154,14 +154,14 @@ class DemoDataSeeder extends Seeder
                 [$overallGrade] = $this->demoGrade($totalObtained / $totalMax * 100);
 
                 Result::create([
-                    'exam_id'        => $exam->id,
-                    'student_id'     => $student->id,
-                    'total_marks'    => $totalMax,
+                    'exam_id' => $exam->id,
+                    'student_id' => $student->id,
+                    'total_marks' => $totalMax,
                     'obtained_marks' => $totalObtained,
-                    'gpa'            => $gpa,
-                    'grade'          => $overallGrade,
-                    'status'         => $gpa > 0 ? 'passed' : 'failed',
-                    'is_sample'      => true,
+                    'gpa' => $gpa,
+                    'grade' => $overallGrade,
+                    'status' => $gpa > 0 ? 'passed' : 'failed',
+                    'is_sample' => true,
                 ]);
             }
         }
@@ -177,7 +177,7 @@ class DemoDataSeeder extends Seeder
             $marks >= 50 => ['B',  3.00],
             $marks >= 40 => ['C',  2.00],
             $marks >= 33 => ['D',  1.00],
-            default      => ['F',  0.00],
+            default => ['F',  0.00],
         };
     }
 
@@ -185,21 +185,21 @@ class DemoDataSeeder extends Seeder
     {
         foreach (['Class Seven', 'Class Nine'] as $className) {
             $class = SchoolClass::where('name', $className)->firstOrFail();
-            $exam  = Exam::where('school_class_id', $class->id)
-                         ->where('name', 'Annual Examination')->firstOrFail();
+            $exam = Exam::where('school_class_id', $class->id)
+                ->where('name', 'Annual Examination')->firstOrFail();
 
             $subjects = Subject::where('school_class_id', $class->id)->orderBy('id')->get();
-            $date     = Carbon::parse('2026-12-14');
+            $date = Carbon::parse('2026-12-14');
 
             foreach ($subjects as $subject) {
                 ExamRoutine::create([
-                    'exam_id'     => $exam->id,
-                    'subject_id'  => $subject->id,
-                    'exam_date'   => $date->toDateString(),
-                    'start_time'  => '10:00',
-                    'end_time'    => '13:00',
+                    'exam_id' => $exam->id,
+                    'subject_id' => $subject->id,
+                    'exam_date' => $date->toDateString(),
+                    'start_time' => '10:00',
+                    'end_time' => '13:00',
                     'room_number' => 'Exam Hall',
-                    'is_sample'   => true,
+                    'is_sample' => true,
                 ]);
 
                 // Next exam day: skip Friday, Saturday and 16 December (Victory Day)
@@ -210,7 +210,7 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-        private function seedClassRoutines(): void
+    private function seedClassRoutines(): void
     {
         // 'offset' shifts the subject rotation, so a teacher who teaches in two
         // sections (Mr. Imran Hossain) is never in two classrooms at the same time.
@@ -233,13 +233,13 @@ class DemoDataSeeder extends Seeder
             ],
         ];
 
-        $days    = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday'];
+        $days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday'];
         $periods = [['09:00', '09:45'], ['09:50', '10:35'], ['10:40', '11:25'], ['11:45', '12:30']];
 
         foreach ($setups as $setup) {
-            $class   = SchoolClass::where('name', $setup['class'])->firstOrFail();
+            $class = SchoolClass::where('name', $setup['class'])->firstOrFail();
             $section = Section::where('school_class_id', $class->id)
-                              ->where('name', $setup['section'])->firstOrFail();
+                ->where('name', $setup['section'])->firstOrFail();
             $subjects = Subject::where('school_class_id', $class->id)->orderBy('id')->get()->values();
 
             foreach ($days as $d => $day) {
@@ -249,25 +249,26 @@ class DemoDataSeeder extends Seeder
 
                     ClassRoutine::create([
                         'academic_session_id' => $this->session->id,
-                        'school_class_id'     => $class->id,
-                        'section_id'          => $section->id,
-                        'subject_id'          => $subject->id,
-                        'day_of_week'         => $day,
-                        'start_time'          => $start,
-                        'end_time'            => $end,
-                        'teacher_name'        => $setup['teachers'][$subject->code],
-                        'room_number'         => $setup['room'],
-                        'is_sample'           => true,
+                        'school_class_id' => $class->id,
+                        'section_id' => $section->id,
+                        'subject_id' => $subject->id,
+                        'day_of_week' => $day,
+                        'start_time' => $start,
+                        'end_time' => $end,
+                        'teacher_name' => $setup['teachers'][$subject->code],
+                        'room_number' => $setup['room'],
+                        'is_sample' => true,
                     ]);
                 }
             }
         }
     }
+
     private function seedNotices(): void
     {
         $seven = SchoolClass::where('name', 'Class Seven')->firstOrFail();
         $eight = SchoolClass::where('name', 'Class Eight')->firstOrFail();
-        $nine  = SchoolClass::where('name', 'Class Nine')->firstOrFail();
+        $nine = SchoolClass::where('name', 'Class Nine')->firstOrFail();
 
         $notices = [
             // General notices: visible to every student
@@ -287,13 +288,13 @@ class DemoDataSeeder extends Seeder
 
         foreach ($notices as [$title, $body, $classId, $published, $publishedAt]) {
             Notice::create([
-                'title'               => $title,
-                'body'                => $body,
-                'school_class_id'     => $classId,
+                'title' => $title,
+                'body' => $body,
+                'school_class_id' => $classId,
                 'academic_session_id' => $this->session->id,
-                'is_published'        => $published,
-                'published_at'        => $publishedAt,
-                'is_sample'           => true,
+                'is_published' => $published,
+                'published_at' => $publishedAt,
+                'is_sample' => true,
             ]);
         }
     }
@@ -321,22 +322,22 @@ class DemoDataSeeder extends Seeder
 
             foreach ($fees as [$category, $total, $dueDate, $payments]) {
                 $fee = StudentFee::create([
-                    'student_id'          => $student->id,
+                    'student_id' => $student->id,
                     'academic_session_id' => $this->session->id,
-                    'fee_category'        => $category,
-                    'total_amount'        => $total,
-                    'due_date'            => $dueDate,
-                    'is_sample'           => true,
+                    'fee_category' => $category,
+                    'total_amount' => $total,
+                    'due_date' => $dueDate,
+                    'is_sample' => true,
                 ]);
 
                 foreach ($payments as [$amount, $paidOn, $method, $reference]) {
                     Payment::create([
                         'student_fee_id' => $fee->id,
-                        'amount'         => $amount,
-                        'paid_on'        => $paidOn,
-                        'method'         => $method,
-                        'reference_no'   => $reference,
-                        'is_sample'      => true,
+                        'amount' => $amount,
+                        'paid_on' => $paidOn,
+                        'method' => $method,
+                        'reference_no' => $reference,
+                        'is_sample' => true,
                     ]);
                 }
             }

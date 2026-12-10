@@ -21,18 +21,18 @@ class NoticeController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'q'               => ['nullable', 'string', 'max:100'],
-            'status'          => ['nullable', Rule::in(['draft', 'scheduled', 'published'])],
-            'audience'        => ['nullable', Rule::in(Notice::AUDIENCES)],
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['draft', 'scheduled', 'published'])],
+            'audience' => ['nullable', Rule::in(Notice::AUDIENCES)],
             'school_class_id' => ['nullable', 'integer'],
-            'page'            => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $query = Notice::query()->with(['schoolClass', 'section', 'author']);
 
         // Search by title. Escape % and _ so that typing them does not match everything.
         if (! empty($filters['q'])) {
-            $query->where('title', 'like', '%' . addcslashes($filters['q'], '%_\\') . '%');
+            $query->where('title', 'like', '%'.addcslashes($filters['q'], '%_\\').'%');
         }
 
         if (($filters['status'] ?? null) === 'draft') {
@@ -56,11 +56,11 @@ class NoticeController extends Controller
 
         return response()->json(['data' => [
             'notices' => $page->getCollection()->map(fn ($n) => $this->payload($n))->values(),
-            'meta'    => [
+            'meta' => [
                 'current_page' => $page->currentPage(),
-                'last_page'    => $page->lastPage(),
-                'total'        => $page->total(),
-                'per_page'     => $page->perPage(),
+                'last_page' => $page->lastPage(),
+                'total' => $page->total(),
+                'per_page' => $page->perPage(),
             ],
         ]]);
     }
@@ -76,25 +76,25 @@ class NoticeController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data        = $request->validate($this->rules($request), $this->messages());
+        $data = $request->validate($this->rules($request), $this->messages());
         $publishedAt = $this->resolvePublishedAt($data['status'], $data['published_on'] ?? null, null);
 
         $notice = Notice::create([
-            'title'               => $data['title'],
-            'body'                => $data['body'],
-            'audience'            => $data['audience'],
-            'school_class_id'     => $data['school_class_id'] ?? null,
-            'section_id'          => $data['section_id'] ?? null,
+            'title' => $data['title'],
+            'body' => $data['body'],
+            'audience' => $data['audience'],
+            'school_class_id' => $data['school_class_id'] ?? null,
+            'section_id' => $data['section_id'] ?? null,
             'academic_session_id' => AcademicSession::where('is_current', true)->value('id'),
-            'is_published'        => $data['status'] === 'published',
-            'published_at'        => $publishedAt,
-            'posted_by'           => $request->user()->id,   // always the logged-in admin
-            'is_sample'           => false,
+            'is_published' => $data['status'] === 'published',
+            'published_at' => $publishedAt,
+            'posted_by' => $request->user()->id,   // always the logged-in admin
+            'is_sample' => false,
         ]);
 
         return response()->json([
             'message' => $this->savedMessage($notice),
-            'data'    => $this->payload($notice->load(['schoolClass', 'section', 'author'])),
+            'data' => $this->payload($notice->load(['schoolClass', 'section', 'author'])),
         ], 201);
     }
 
@@ -106,22 +106,22 @@ class NoticeController extends Controller
 
         // The author, the session and the sample flag are not in the rules,
         // so they can never be changed here, even if they are sent.
-        $data        = $request->validate($this->rules($request), $this->messages());
+        $data = $request->validate($this->rules($request), $this->messages());
         $publishedAt = $this->resolvePublishedAt($data['status'], $data['published_on'] ?? null, $notice);
 
         $notice->update([
-            'title'           => $data['title'],
-            'body'            => $data['body'],
-            'audience'        => $data['audience'],
+            'title' => $data['title'],
+            'body' => $data['body'],
+            'audience' => $data['audience'],
             'school_class_id' => $data['school_class_id'] ?? null,
-            'section_id'      => $data['section_id'] ?? null,
-            'is_published'    => $data['status'] === 'published',
-            'published_at'    => $publishedAt,
+            'section_id' => $data['section_id'] ?? null,
+            'is_published' => $data['status'] === 'published',
+            'published_at' => $publishedAt,
         ]);
 
         return response()->json([
             'message' => $this->savedMessage($notice),
-            'data'    => $this->payload($notice->fresh(['schoolClass', 'section', 'author'])),
+            'data' => $this->payload($notice->fresh(['schoolClass', 'section', 'author'])),
         ]);
     }
 
@@ -129,7 +129,7 @@ class NoticeController extends Controller
 
     public function status(Request $request, int $id): JsonResponse
     {
-        $data   = $request->validate(['status' => ['required', Rule::in(['published', 'draft'])]]);
+        $data = $request->validate(['status' => ['required', Rule::in(['published', 'draft'])]]);
         $notice = Notice::findOrFail($id);
 
         if ($data['status'] === 'published') {
@@ -145,7 +145,7 @@ class NoticeController extends Controller
             'message' => $data['status'] === 'published'
                 ? 'Notice published. It is visible to its audience now.'
                 : 'Notice unpublished and saved as a draft.',
-            'data'    => $this->payload($notice->fresh(['schoolClass', 'section', 'author'])),
+            'data' => $this->payload($notice->fresh(['schoolClass', 'section', 'author'])),
         ]);
     }
 
@@ -170,18 +170,18 @@ class NoticeController extends Controller
     private function rules(Request $request): array
     {
         return [
-            'title'    => ['required', 'string', 'max:200'],
-            'body'     => ['required', 'string', 'max:5000'],
+            'title' => ['required', 'string', 'max:200'],
+            'body' => ['required', 'string', 'max:5000'],
             'audience' => ['required', Rule::in(Notice::AUDIENCES)],
 
             // A section needs its class, and the two must match
             'school_class_id' => ['nullable', 'integer', 'exists:school_classes,id', 'required_with:section_id'],
-            'section_id'      => [
+            'section_id' => [
                 'nullable', 'integer',
                 Rule::exists('sections', 'id')->where('school_class_id', $request->input('school_class_id')),
             ],
 
-            'status'       => ['required', Rule::in(['published', 'draft'])],
+            'status' => ['required', Rule::in(['published', 'draft'])],
             'published_on' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
@@ -190,9 +190,9 @@ class NoticeController extends Controller
     {
         return [
             'school_class_id.required_with' => 'Choose a class before choosing a section.',
-            'section_id.exists'             => 'This section does not belong to the selected class.',
-            'audience.in'                   => 'The audience must be everyone, students or teachers.',
-            'published_on.date_format'      => 'Enter a valid publication date.',
+            'section_id.exists' => 'This section does not belong to the selected class.',
+            'audience.in' => 'The audience must be everyone, students or teachers.',
+            'published_on.date_format' => 'Enter a valid publication date.',
         ];
     }
 
@@ -229,30 +229,30 @@ class NoticeController extends Controller
     private function savedMessage(Notice $notice): string
     {
         return match ($notice->publicationStatus()) {
-            'draft'     => 'Notice saved as a draft. Nobody can see it until you publish it.',
-            'scheduled' => 'Notice scheduled. It will appear from ' . $notice->published_at->format('j F Y') . '.',
-            default     => 'Notice published. It is visible to its audience now.',
+            'draft' => 'Notice saved as a draft. Nobody can see it until you publish it.',
+            'scheduled' => 'Notice scheduled. It will appear from '.$notice->published_at->format('j F Y').'.',
+            default => 'Notice published. It is visible to its audience now.',
         };
     }
 
     private function payload(Notice $n): array
     {
         return [
-            'id'              => $n->id,
-            'title'           => $n->title,
-            'body'            => $n->body,
-            'audience'        => $n->audience,
-            'audience_label'  => $n->audienceLabel(),
+            'id' => $n->id,
+            'title' => $n->title,
+            'body' => $n->body,
+            'audience' => $n->audience,
+            'audience_label' => $n->audienceLabel(),
             'school_class_id' => $n->school_class_id,
-            'section_id'      => $n->section_id,
-            'class'           => $n->schoolClass?->name,
-            'section'         => $n->section?->name,
-            'status'          => $n->publicationStatus(),
-            'published_on'    => $n->published_at?->toDateString(),
-            'created_on'      => $n->created_at?->toDateString(),
-            'posted_by'       => $n->author?->name,
-            'is_sample'       => $n->is_sample,
-            'has_attachment'  => (bool) $n->attachment_path,
+            'section_id' => $n->section_id,
+            'class' => $n->schoolClass?->name,
+            'section' => $n->section?->name,
+            'status' => $n->publicationStatus(),
+            'published_on' => $n->published_at?->toDateString(),
+            'created_on' => $n->created_at?->toDateString(),
+            'posted_by' => $n->author?->name,
+            'is_sample' => $n->is_sample,
+            'has_attachment' => (bool) $n->attachment_path,
         ];
     }
 }

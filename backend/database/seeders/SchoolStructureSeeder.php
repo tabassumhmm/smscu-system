@@ -13,17 +13,17 @@ class SchoolStructureSeeder extends Seeder
     public function run(): void
     {
         AcademicSession::create([
-            'name'       => '2026',
+            'name' => '2026',
             'start_date' => '2026-01-01',
-            'end_date'   => '2026-12-31',
+            'end_date' => '2026-12-31',
             'is_current' => true,
         ]);
 
         $classes = [
-            6  => 'Class Six',
-            7  => 'Class Seven',
-            8  => 'Class Eight',
-            9  => 'Class Nine',
+            6 => 'Class Six',
+            7 => 'Class Seven',
+            8 => 'Class Eight',
+            9 => 'Class Nine',
             10 => 'Class Ten',
         ];
 
@@ -61,9 +61,9 @@ class SchoolStructureSeeder extends Seeder
             foreach ($list as [$name, $nameBn, $code]) {
                 Subject::create([
                     'school_class_id' => $class->id,
-                    'name'            => $name,
-                    'name_bn'         => $nameBn,
-                    'code'            => $code,
+                    'name' => $name,
+                    'name_bn' => $nameBn,
+                    'code' => $code,
                 ]);
             }
         }

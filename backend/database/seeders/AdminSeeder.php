@@ -18,10 +18,10 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['login_id' => 'ADM-2026-001'],
             [
-                'role_id'   => $role->id,
-                'name'      => 'Mr. Tarek Mahmud',
-                'email'     => 'admin.demo@example.com',
-                'password'  => 'Admin@2026',
+                'role_id' => $role->id,
+                'name' => 'Mr. Tarek Mahmud',
+                'email' => 'admin.demo@example.com',
+                'password' => 'Admin@2026',
                 'is_active' => true,
             ]
         );

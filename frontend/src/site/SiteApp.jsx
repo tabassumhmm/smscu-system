@@ -8,6 +8,7 @@ import { noticePages } from './data.js';
 import { LangProvider, useLang } from './i18n.jsx';
 import siteCss from './styles.css?inline';
 import useScopedStyle from '../useScopedStyle';
+import useLiveSchool from './liveSchool';
 
 const lz = (load, name) => lazy(() => load().then((m) => ({ default: m[name] || m.default })));
 const about = () => import('./pages/About.jsx');
@@ -108,6 +109,7 @@ function SiteLayout() {
 // and keeps the layout exactly as it was in the separate website project.
 export default function SiteApp() {
   useScopedStyle(siteCss, 'site');
+  useLiveSchool(); // school details saved in System Administration
   return (
     <LangProvider>
       <SiteLayout />

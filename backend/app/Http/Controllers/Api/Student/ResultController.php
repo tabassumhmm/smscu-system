@@ -32,32 +32,32 @@ class ResultController extends Controller
             $marks = $marksByExam->get($result->exam_id, collect());
 
             return [
-                'exam_id'      => $result->exam_id,
-                'exam_name'    => $result->exam->name,
-                'session'      => $result->exam->academicSession?->name,
+                'exam_id' => $result->exam_id,
+                'exam_name' => $result->exam->name,
+                'session' => $result->exam->academicSession?->name,
                 'published_on' => $result->exam->published_at?->toDateString(),
-                'is_sample'    => $result->is_sample,
-                'result'       => [
-                    'total_marks'    => (float) $result->total_marks,
+                'is_sample' => $result->is_sample,
+                'result' => [
+                    'total_marks' => (float) $result->total_marks,
                     'obtained_marks' => (float) $result->obtained_marks,
-                    'gpa'            => $result->gpa === null ? null : (float) $result->gpa,
-                    'grade'          => $result->grade,
-                    'status'         => $result->status,
+                    'gpa' => $result->gpa === null ? null : (float) $result->gpa,
+                    'grade' => $result->grade,
+                    'status' => $result->status,
                 ],
                 'subjects' => $marks->map(fn ($m) => [
-                    'subject'        => $m->subject->name,
-                    'subject_bn'     => $m->subject->name_bn,
-                    'total_marks'    => (float) $m->total_marks,
+                    'subject' => $m->subject->name,
+                    'subject_bn' => $m->subject->name_bn,
+                    'total_marks' => (float) $m->total_marks,
                     'obtained_marks' => (float) $m->obtained_marks,
-                    'grade'          => $m->grade,
-                    'grade_point'    => $m->grade_point === null ? null : (float) $m->grade_point,
+                    'grade' => $m->grade,
+                    'grade_point' => $m->grade_point === null ? null : (float) $m->grade_point,
                 ])->values(),
             ];
         })->values();
 
         return response()->json([
             'data' => [
-                'exams'                => $exams,
+                'exams' => $exams,
                 'includes_sample_data' => $exams->contains('is_sample', true),
             ],
         ]);

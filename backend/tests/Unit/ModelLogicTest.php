@@ -47,7 +47,7 @@ class ModelLogicTest extends TestCase
 
     public function test_the_admission_test_roll_number_follows_the_application(): void
     {
-        $application = new AdmissionApplication();
+        $application = new AdmissionApplication;
         $application->id = 7;
 
         $this->assertSame(1007, $application->rollNo());

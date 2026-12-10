@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             // Which role this account has (student, teacher, ...)
             $table->foreignId('role_id')->nullable()->after('id')
-                  ->constrained('roles')->nullOnDelete();
+                ->constrained('roles')->nullOnDelete();
 
             // The ID a person types to log in (e.g. a Student ID)
             $table->string('login_id')->nullable()->unique()->after('name');

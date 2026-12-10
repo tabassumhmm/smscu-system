@@ -5,6 +5,7 @@ export const PORTAL_ROLES = ['student', 'teacher', 'school_admin', 'super_admin'
 export function homePath(role) {
   if (role === 'teacher') return '/teacher/dashboard'
   if (role === 'student') return '/dashboard'
-  if (role === 'school_admin' || role === 'super_admin') return '/admin/dashboard'
+  if (role === 'super_admin') return '/system/dashboard'
+  if (role === 'school_admin') return '/admin/dashboard'
   return null
 }

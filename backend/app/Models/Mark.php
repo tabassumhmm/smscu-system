@@ -14,10 +14,10 @@ class Mark extends Model
     protected function casts(): array
     {
         return [
-            'total_marks'    => 'decimal:2',
+            'total_marks' => 'decimal:2',
             'obtained_marks' => 'decimal:2',
-            'grade_point'    => 'decimal:2',
-            'is_sample'      => 'boolean',
+            'grade_point' => 'decimal:2',
+            'is_sample' => 'boolean',
         ];
     }
 

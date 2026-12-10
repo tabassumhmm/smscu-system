@@ -17,7 +17,7 @@ class StudentAttendanceLog extends Model
     protected function casts(): array
     {
         return [
-            'date'       => 'date',
+            'date' => 'date',
             'changed_at' => 'datetime',
         ];
     }
