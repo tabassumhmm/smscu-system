@@ -1,0 +1,17 @@
+# Never copy secrets, installed packages or local files into the image
+**/.env
+**/.env.*
+!backend/.env.example
+backend/vendor
+backend/node_modules
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/app/*
+backend/public/storage
+backend/.phpunit.result.cache
+frontend/node_modules
+frontend/dist
+**/*.zip
+.git

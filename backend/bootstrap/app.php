@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustProxies(at: '*');
         // Short name 'role' used in routes: role:student
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

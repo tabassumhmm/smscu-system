@@ -1,0 +1,8 @@
+# Root of the SMSCU repository: never commit secrets, packages, builds or zip backups
+.env
+*.env
+!.env.example
+node_modules/
+dist/
+*.zip
+*.log
