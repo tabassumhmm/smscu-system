@@ -5,8 +5,8 @@ import HomeRedirect from './auth/HomeRedirect'
 import StudentLayout from './layouts/StudentLayout'
 import TeacherLayout from './layouts/TeacherLayout'
 import AdminLayout from './layouts/AdminLayout'
-import LoginPage from './pages/LoginPage'
-import PlaceholderPage from './pages/PlaceholderPage'
+import PortalShell from './PortalShell'
+import SiteApp from './site/SiteApp'
 
 // Student Portal pages
 import DashboardPage from './pages/DashboardPage'
@@ -18,6 +18,8 @@ import PrintResultPage from './pages/PrintResultPage'
 import RoutinePage from './pages/RoutinePage'
 import NoticesPage from './pages/NoticesPage'
 import FeesPage from './pages/FeesPage'
+import PayOnlinePage from './pages/PayOnlinePage'
+import PaymentResultPage from './pages/PaymentResultPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 
 // Teacher Portal pages
@@ -38,73 +40,93 @@ import AdminTeachersPage from './pages/admin/AdminTeachersPage'
 import AdminTeacherFormPage from './pages/admin/AdminTeacherFormPage'
 import AdminTeacherDetailPage from './pages/admin/AdminTeacherDetailPage'
 import AdminAssignmentsPage from './pages/admin/AdminAssignmentsPage'
+import AdminClassesPage from './pages/admin/AdminClassesPage'
+import AdminSectionsPage from './pages/admin/AdminSectionsPage'
+import AdminEnrollmentsPage from './pages/admin/AdminEnrollmentsPage'
+import AdminNoticesPage from './pages/admin/AdminNoticesPage'
+import AdminNoticeFormPage from './pages/admin/AdminNoticeFormPage'
+import AdminAdmissionsPage from './pages/admin/AdminAdmissionsPage'
+import AdminAdmissionDetailPage from './pages/admin/AdminAdmissionDetailPage'
 
 const ADMIN_ROLES = ['school_admin', 'super_admin']
 
+// One application, one login, one token:
+//  - portal addresses (/dashboard, /teacher/..., /admin/...) show the portals, protected by role
+//  - every other address (/, /history, /notice, /contact, /login ...) shows the public website
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          {/* ---------- Portals: portal styles, protected by role ---------- */}
+          <Route element={<PortalShell />}>
+            {/* "My Portal" link: a signed-in user goes to their own dashboard, others to /login */}
+            <Route path="/portal" element={<HomeRedirect />} />
 
-          {/* ---------- Student Portal: needs a logged-in STUDENT ---------- */}
-          <Route element={<ProtectedRoute role="student" />}>
-            {/* Print sheets have no sidebar, so they sit outside the layout */}
-            <Route path="/profile/print" element={<PrintProfilePage />} />
-            <Route path="/results/print/:examId" element={<PrintResultPage />} />
+            {/* Student Portal: needs a logged-in STUDENT */}
+            <Route element={<ProtectedRoute role="student" />}>
+              {/* Print sheets have no sidebar, so they sit outside the layout */}
+              <Route path="/profile/print" element={<PrintProfilePage />} />
+              <Route path="/results/print/:examId" element={<PrintResultPage />} />
 
-            <Route element={<StudentLayout />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/attendance" element={<AttendancePage />} />
-              <Route path="/results" element={<ResultsPage />} />
-              <Route path="/routine" element={<RoutinePage />} />
-              <Route path="/notices" element={<NoticesPage />} />
-              <Route path="/fees" element={<FeesPage />} />
-              <Route path="/change-password" element={<ChangePasswordPage />} />
+              <Route element={<StudentLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/attendance" element={<AttendancePage />} />
+                <Route path="/results" element={<ResultsPage />} />
+                <Route path="/routine" element={<RoutinePage />} />
+                <Route path="/notices" element={<NoticesPage />} />
+                <Route path="/fees" element={<FeesPage />} />
+                <Route path="/fees/:id/pay-online" element={<PayOnlinePage />} />
+                <Route path="/fees/payment-result" element={<PaymentResultPage />} />
+                <Route path="/change-password" element={<ChangePasswordPage />} />
+              </Route>
+            </Route>
+
+            {/* Teacher Portal: needs a logged-in TEACHER */}
+            <Route element={<ProtectedRoute role="teacher" />}>
+              <Route element={<TeacherLayout />}>
+                <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
+                <Route path="/teacher/profile" element={<TeacherProfilePage />} />
+                <Route path="/teacher/classes" element={<TeacherClassesPage />} />
+                <Route path="/teacher/students" element={<TeacherStudentsPage />} />
+                <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />
+                <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
+                <Route path="/teacher/routine" element={<TeacherRoutinePage />} />
+                <Route path="/teacher/notices" element={<NoticesPage base="/teacher" />} />
+                <Route path="/teacher/change-password" element={<ChangePasswordPage endpoint="/teacher/password" />} />
+              </Route>
+            </Route>
+
+            {/* Admin Portal: needs a logged-in ADMIN (school admin or super admin) */}
+            <Route element={<ProtectedRoute role={ADMIN_ROLES} />}>
+              <Route element={<AdminLayout />}>
+                <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                <Route path="/admin/students" element={<AdminStudentsPage />} />
+                <Route path="/admin/students/new" element={<AdminStudentFormPage />} />
+                <Route path="/admin/students/:code" element={<AdminStudentDetailPage />} />
+                <Route path="/admin/students/:code/edit" element={<AdminStudentFormPage />} />
+                <Route path="/admin/teachers" element={<AdminTeachersPage />} />
+                <Route path="/admin/teachers/new" element={<AdminTeacherFormPage />} />
+                <Route path="/admin/teachers/:code" element={<AdminTeacherDetailPage />} />
+                <Route path="/admin/teachers/:code/edit" element={<AdminTeacherFormPage />} />
+                <Route path="/admin/assignments" element={<AdminAssignmentsPage />} />
+                <Route path="/admin/classes" element={<AdminClassesPage />} />
+                <Route path="/admin/sections" element={<AdminSectionsPage />} />
+                <Route path="/admin/enrollments" element={<AdminEnrollmentsPage />} />
+                <Route path="/admin/notices" element={<AdminNoticesPage />} />
+                <Route path="/admin/notices/new" element={<AdminNoticeFormPage />} />
+                <Route path="/admin/notices/:id/edit" element={<AdminNoticeFormPage />} />
+                <Route path="/admin/admissions" element={<AdminAdmissionsPage />} />
+                <Route path="/admin/admissions/:id" element={<AdminAdmissionDetailPage />} />
+                <Route path="/admin/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
+              </Route>
             </Route>
           </Route>
 
-          {/* ---------- Teacher Portal: needs a logged-in TEACHER ---------- */}
-          <Route element={<ProtectedRoute role="teacher" />}>
-            <Route element={<TeacherLayout />}>
-              <Route path="/teacher/dashboard" element={<TeacherDashboardPage />} />
-              <Route path="/teacher/profile" element={<TeacherProfilePage />} />
-              <Route path="/teacher/classes" element={<TeacherClassesPage />} />
-              <Route path="/teacher/students" element={<TeacherStudentsPage />} />
-              <Route path="/teacher/students/:code" element={<TeacherStudentDetailPage />} />
-              <Route path="/teacher/attendance" element={<TeacherAttendancePage />} />
-              <Route path="/teacher/routine" element={<TeacherRoutinePage />} />
-              <Route path="/teacher/notices" element={<NoticesPage base="/teacher" />} />
-              <Route path="/teacher/change-password" element={<ChangePasswordPage endpoint="/teacher/password" />} />
-            </Route>
-          </Route>
-
-          {/* ---------- Admin Portal: needs a logged-in ADMIN ---------- */}
-          <Route element={<ProtectedRoute role={ADMIN_ROLES} />}>
-            <Route element={<AdminLayout />}>
-              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-              <Route path="/admin/students" element={<AdminStudentsPage />} />
-              <Route path="/admin/students/new" element={<AdminStudentFormPage />} />
-              <Route path="/admin/students/:code" element={<AdminStudentDetailPage />} />
-              <Route path="/admin/students/:code/edit" element={<AdminStudentFormPage />} />
-              <Route path="/admin/teachers" element={<AdminTeachersPage />} />
-              <Route path="/admin/teachers/new" element={<AdminTeacherFormPage />} />
-              <Route path="/admin/teachers/:code" element={<AdminTeacherDetailPage />} />
-              <Route path="/admin/teachers/:code/edit" element={<AdminTeacherFormPage />} />
-              <Route path="/admin/assignments" element={<AdminAssignmentsPage />} />
-              <Route path="/admin/classes" element={<PlaceholderPage title="Class Management" step="Step A5" />} />
-              <Route path="/admin/sections" element={<PlaceholderPage title="Section Management" step="Step A5" />} />
-              <Route path="/admin/enrollments" element={<PlaceholderPage title="Student Enrollments" step="Step A6" />} />
-              <Route path="/admin/notices" element={<PlaceholderPage title="Notice Management" step="Step A7" />} />
-              <Route path="/admin/notices/new" element={<PlaceholderPage title="Publish Notice" step="Step A7" />} />
-              <Route path="/admin/change-password" element={<ChangePasswordPage endpoint="/admin/password" />} />
-            </Route>
-          </Route>
-
-          {/* Everything else: send each person to their own home */}
-          <Route path="*" element={<HomeRedirect />} />
+          {/* ---------- Public website: Home, About, Academic, Admission, Gallery, Contact, Login ---------- */}
+          {/* Every address that is not a portal address belongs to the website */}
+          <Route path="*" element={<SiteApp />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

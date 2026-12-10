@@ -49,7 +49,7 @@ function ClassRoutinePanel({ data }) {
 
   return (
     <div className="space-y-5">
-      {data.includes_sample_data && <SampleNotice />}
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && data.includes_sample_data && <SampleNotice />}
       <p className="text-sm text-gray-600">
         {data.class}, Section {data.section} &middot; Session {data.session}
       </p>
@@ -114,7 +114,7 @@ function ExamRoutinePanel({ data }) {
 
   return (
     <div className="space-y-5">
-      {data.includes_sample_data && <SampleNotice />}
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && data.includes_sample_data && <SampleNotice />}
 
       {data.exams.map((exam) => (
         <section

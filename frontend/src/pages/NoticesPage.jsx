@@ -50,7 +50,7 @@ export default function NoticesPage({ base = '/student' }) {
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-forest-700">Notices</h1>
 
-      {data.includes_sample_data && (
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && data.includes_sample_data && (
         <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Demonstration data.</strong> These notices were created for the project
           demonstration. They are not real school notices.
@@ -71,7 +71,7 @@ export default function NoticesPage({ base = '/student' }) {
         <div className="space-y-4">
           {data.notices.map((notice) => {
             const isOpen = expanded === notice.id
-            const isGeneral = notice.audience === 'All students'
+            const isGeneral = !notice.is_targeted
 
             return (
               <article

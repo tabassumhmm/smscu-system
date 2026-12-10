@@ -1,13 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Portal | Shahid Model School &amp; College</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shahid Model School & College, Kamarpara, Turag, Uttara</title>
+<meta name="description" content="Shahid Model School & College (শহীদ মডেল স্কুল এন্ড কলেজ), Kamarpara, Turag, Uttara, Dhaka. Play to Class 10, residential and day.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shahid Model School & College">
+<meta property="og:image" content="/share.jpg">
+<meta name="theme-color" content="#072317">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Ubuntu:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Loader shown before React starts (the full website stylesheet loads with the app) -->
+<style>
+/* boot loader (before React mounts) */
+.boot { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .55); }
+.boot > * { grid-area: 1 / 1; }
+.boot img { width: 120px; animation: pulse 2s ease-in-out infinite; }
+.boot__ring { width: 170px; height: 170px; border-radius: 50%; background: conic-gradient(transparent 40%, #127176 70%, #1d99c3); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #fff calc(100% - 3px)); animation: spin 1.5s linear infinite; }
+.boot__ripple { width: 140px; height: 140px; border-radius: 50%; border: 2px solid rgba(29, 153, 195, .6); animation: ripple 2s cubic-bezier(.165, .84, .44, 1) infinite; }
+.boot__ripple + .boot__ripple { animation-delay: 1s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ripple { from { transform: scale(1); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="boot" aria-label="Loading">
+    <div class="boot__ring"></div><div class="boot__ripple"></div><div class="boot__ripple"></div>
+    <img src="/img/school/crest.webp" alt="" width="120" height="120">
+  </div>
+</div>
+<noscript>Shahid Model School & College, Kamarpara, Turag, Uttara, Dhaka. Phone 01309-136253.</noscript>
+<script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

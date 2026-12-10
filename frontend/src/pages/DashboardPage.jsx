@@ -167,7 +167,7 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {hasSample && (
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && hasSample && (
         <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Demonstration data.</strong> Some figures on this dashboard come from sample
           records created for the project demonstration.

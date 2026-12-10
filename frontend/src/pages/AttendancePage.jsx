@@ -169,7 +169,7 @@ export default function AttendancePage() {
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-forest-700">Attendance</h1>
 
-      {includes_sample_data && (
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && includes_sample_data && (
         <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Demonstration data.</strong> The records marked &quot;Sample&quot; below were
           created for the project demonstration. They are not real school records.

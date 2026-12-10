@@ -8,11 +8,12 @@ const links = [
   { to: '/admin/dashboard', label: 'Dashboard' },
   { to: '/admin/students', label: 'Student Management' },
   { to: '/admin/teachers', label: 'Teacher Management' },
-  { to: '/admin/classes', label: 'Class Management', soon: true },
-  { to: '/admin/sections', label: 'Section Management', soon: true },
+  { to: '/admin/classes', label: 'Class Management' },
+  { to: '/admin/sections', label: 'Section Management' },
   { to: '/admin/assignments', label: 'Teacher Assignments' },
-  { to: '/admin/enrollments', label: 'Student Enrollments', soon: true },
-  { to: '/admin/notices', label: 'Notice Management', soon: true },
+  { to: '/admin/enrollments', label: 'Student Enrollments' },
+  { to: '/admin/notices', label: 'Notice Management' },
+  { to: '/admin/admissions', label: 'Admission Applications' },
 ]
 
 export default function AdminLayout() {

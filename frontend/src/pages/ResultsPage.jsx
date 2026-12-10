@@ -59,7 +59,7 @@ export default function ResultsPage() {
     <div className="space-y-6">
       <h1 className="text-xl font-semibold text-forest-700">Results</h1>
 
-      {exam.is_sample && (
+      {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && exam.is_sample && (
         <div className="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Demonstration data.</strong> These marks, grades and GPA were created for
           the project demonstration. The school&apos;s official grading policy has not been

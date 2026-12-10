@@ -57,14 +57,10 @@ class DashboardController extends Controller
                 'room_number' => $r->room_number,
             ])->values();
 
-        // Published notices: general ones, plus ones for the teacher's own classes
-        $classIds   = $assignments->pluck('school_class_id')->unique()->all();
-        $sessionIds = $assignments->pluck('academic_session_id')->unique()->all();
-
+        // Published notices meant for teachers, for the teacher's own classes or sections
         $notices = Notice::published()
-            ->where(fn ($q) => $q->whereNull('school_class_id')->orWhereIn('school_class_id', $classIds))
-            ->where(fn ($q) => $q->whereNull('academic_session_id')->orWhereIn('academic_session_id', $sessionIds))
-            ->with('schoolClass')
+            ->visibleToTeacher($assignments)
+            ->with(['schoolClass', 'section'])
             ->orderByDesc('published_at')
             ->limit(3)
             ->get();
@@ -91,7 +87,7 @@ class DashboardController extends Controller
                 'notices' => $notices->map(fn ($n) => [
                     'id'           => $n->id,
                     'title'        => $n->title,
-                    'audience'     => $n->schoolClass?->name ?? 'All',
+                    'audience'     => $n->audienceLabel(),
                     'published_on' => $n->published_at?->toDateString(),
                 ])->values(),
                 'includes_sample_data' => $notices->contains('is_sample', true),

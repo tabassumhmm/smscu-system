@@ -1,14 +1,23 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdmissionController as AdminAdmissionController;
 use App\Http\Controllers\Api\Admin\AssignmentController as AdminAssignmentController;
+use App\Http\Controllers\Api\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Api\Admin\NoticeController as AdminNoticeController;
 use App\Http\Controllers\Api\Admin\OptionsController as AdminOptionsController;
+use App\Http\Controllers\Api\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Api\Admin\SubjectController as AdminSubjectController;
 use App\Http\Controllers\Api\Admin\TeacherController as AdminTeacherController;
+use App\Http\Controllers\Api\AdmissionController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PaymentCallbackController;
 use App\Http\Controllers\Api\Student\AttendanceController;
 use App\Http\Controllers\Api\Student\FeeController;
 use App\Http\Controllers\Api\Student\NoticeController;
+use App\Http\Controllers\Api\Student\OnlinePaymentController;
 use App\Http\Controllers\Api\Student\PasswordController;
 use App\Http\Controllers\Api\Student\PhotoController;
 use App\Http\Controllers\Api\Student\ProfileController;
@@ -33,6 +42,11 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+// ---------- Public website: admission form and admit card (no login) ----------
+// Rate-limited per visitor, so the form cannot be flooded and IDs cannot be guessed quickly
+Route::post('admissions', [AdmissionController::class, 'store'])->middleware('throttle:5,1');
+Route::post('admissions/lookup', [AdmissionController::class, 'lookup'])->middleware('throttle:10,1');
+
 // ---------- Student APIs: valid token AND the student role ----------
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
     Route::get('profile', [ProfileController::class, 'show']);
@@ -54,6 +68,14 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
     Route::get('notices/{id}/attachment', [NoticeController::class, 'attachment'])->whereNumber('id');
 
     Route::get('fees', [FeeController::class, 'index']);
+
+    // Online payments belong to the authenticated student and their fees.
+    Route::post('fees/{id}/online-payment', [OnlinePaymentController::class, 'initiate'])
+        ->whereNumber('id')->middleware('throttle:10,1');
+    Route::get('online-payments/{tranId}', [OnlinePaymentController::class, 'show'])
+        ->where('tranId', '[A-Za-z0-9]{6,30}');
+    Route::post('online-payments/{tranId}/refresh', [OnlinePaymentController::class, 'refresh'])
+        ->where('tranId', '[A-Za-z0-9]{6,30}')->middleware('throttle:10,1');
 });
 
 // ---------- Teacher APIs: valid token AND the teacher role ----------
@@ -114,5 +136,47 @@ Route::middleware(['auth:sanctum', 'role:school_admin,super_admin'])->prefix('ad
     Route::put('assignments/{id}', [AdminAssignmentController::class, 'update'])->whereNumber('id');
     Route::delete('assignments/{id}', [AdminAssignmentController::class, 'destroy'])->whereNumber('id');
 
+    // Classes, sections and subjects (create and edit only: nothing is ever deleted)
+    Route::get('classes', [AdminClassController::class, 'index']);
+    Route::post('classes', [AdminClassController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('classes/{id}', [AdminClassController::class, 'update'])->whereNumber('id');
+
+    Route::get('sections', [AdminSectionController::class, 'index']);
+    Route::post('sections', [AdminSectionController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('sections/{id}', [AdminSectionController::class, 'update'])->whereNumber('id');
+
+    Route::post('subjects', [AdminSubjectController::class, 'store'])->middleware('throttle:60,1');
+    Route::put('subjects/{id}', [AdminSubjectController::class, 'update'])->whereNumber('id');
+
+    // Student enrollments, with history (the route order matters: the fixed path comes first)
+    Route::get('enrollments', [AdminEnrollmentController::class, 'index']);
+    Route::get('enrollments/available-students', [AdminEnrollmentController::class, 'availableStudents']);
+    Route::post('enrollments', [AdminEnrollmentController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('enrollments/{id}', [AdminEnrollmentController::class, 'show'])->whereNumber('id');
+    Route::put('enrollments/{id}', [AdminEnrollmentController::class, 'update'])->whereNumber('id');
+
+    // School notices
+    Route::get('notices', [AdminNoticeController::class, 'index']);
+    Route::post('notices', [AdminNoticeController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('notices/{id}', [AdminNoticeController::class, 'show'])->whereNumber('id');
+    Route::put('notices/{id}', [AdminNoticeController::class, 'update'])->whereNumber('id');
+    Route::patch('notices/{id}/status', [AdminNoticeController::class, 'status'])->whereNumber('id');
+    Route::delete('notices/{id}', [AdminNoticeController::class, 'destroy'])->whereNumber('id');
+
+    // Admission applications from the website
+    Route::get('admissions', [AdminAdmissionController::class, 'index']);
+    Route::get('admissions/{id}', [AdminAdmissionController::class, 'show'])->whereNumber('id');
+    Route::get('admissions/{id}/photo', [AdminAdmissionController::class, 'photo'])->whereNumber('id');
+    Route::patch('admissions/{id}/status', [AdminAdmissionController::class, 'status'])->whereNumber('id');
+    Route::delete('admissions/{id}', [AdminAdmissionController::class, 'destroy'])->whereNumber('id');
+
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:5,1');
+});
+
+// ---------- Payment gateway callbacks: no login (the gateway has none), always validated ----------
+Route::prefix('payments/sslcommerz')->middleware('throttle:300,1')->group(function () {
+    Route::post('ipn', [PaymentCallbackController::class, 'ipn']);
+    Route::match(['get', 'post'], 'success', [PaymentCallbackController::class, 'success']);
+    Route::match(['get', 'post'], 'fail', [PaymentCallbackController::class, 'fail']);
+    Route::match(['get', 'post'], 'cancel', [PaymentCallbackController::class, 'cancel']);
 });

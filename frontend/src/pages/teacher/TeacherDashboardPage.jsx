@@ -185,7 +185,7 @@ export default function TeacherDashboardPage() {
             ))}
           </ul>
         )}
-        {data.includes_sample_data && (
+        {import.meta.env.VITE_SHOW_DEMO_NOTICES === 'true' && data.includes_sample_data && (
           <p className="mt-2 text-xs text-amber-800">
             Some notices are sample notices created for the project demonstration.
           </p>
