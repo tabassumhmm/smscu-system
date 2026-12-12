@@ -467,7 +467,7 @@ export function Login() {
       <form className="form login" onSubmit={submit} noValidate>
         <p className="muted small">{t('Students, teachers and administrators sign in here with the ID given by the school.', 'শিক্ষার্থী, শিক্ষক ও প্রশাসকগণ বিদ্যালয় থেকে দেওয়া আইডি দিয়ে এখানে লগইন করুন।')}</p>
         <div className="fld">
-          <label htmlFor="lg-id">{t('Student ID / Teacher ID', 'স্টুডেন্ট আইডি / শিক্ষক আইডি')}</label>
+         <label htmlFor="lg-id">{t('Login ID', 'লগইন আইডি')}</label>
           <input id="lg-id" value={f.id} onChange={set('id')} autoComplete="username" placeholder="SMS-2026-0000" aria-invalid={!!err.id} />
           {err.id && <span className="fld__err">{t(...err.id)}</span>}
         </div>
